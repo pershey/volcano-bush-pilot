@@ -1,8 +1,8 @@
-# kalderra-airlift
+# volcano-bush-pilot
 
 [![make.fun · best-flight-game-20261220-1200](https://make.fun/badge/best-flight-game-20261220-1200.svg)](https://make.fun/bounty/best-flight-game-20261220-1200?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261220-1200)
-[![rank](https://make.fun/badge/best-flight-game-20261220-1200/pershey/kalderra-airlift/rank.svg)](https://make.fun/bounty/best-flight-game-20261220-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261220-1200)
-[![reward](https://make.fun/badge/best-flight-game-20261220-1200/pershey/kalderra-airlift/reward.svg)](https://make.fun/bounty/best-flight-game-20261220-1200?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261220-1200)
+[![rank](https://make.fun/badge/best-flight-game-20261220-1200/pershey/volcano-bush-pilot/rank.svg)](https://make.fun/bounty/best-flight-game-20261220-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261220-1200)
+[![reward](https://make.fun/badge/best-flight-game-20261220-1200/pershey/volcano-bush-pilot/reward.svg)](https://make.fun/bounty/best-flight-game-20261220-1200?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261220-1200)
 
 Kalderra Airlift is a bush-flying game on a volcanic island. Mount Varn is erupting, and its ash plume
 widens every minute. You fly relief sorties in six small aircraft: thread ring gates down a river gorge,
