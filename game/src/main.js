@@ -13,6 +13,7 @@ import { planFuel } from './2-fun-and-depth/fuelPlanning.js';
 import { watchDamageThatChangesHandling } from './2-fun-and-depth/damageThatChangesHandling.js';
 import { openSortieDecisions } from './2-fun-and-depth/sortieDecisions.js';
 import { startAshPlumeClock } from './2-fun-and-depth/ashPlumeClock.js';
+import { startWeatherFront } from './2-fun-and-depth/weatherFronts.js';
 import { answerControls } from './3-feel-and-polish/controlsAnswerAtEverySpeed.js';
 import { followWithoutFighting } from './3-feel-and-polish/cameraNeverFightsThePilot.js';
 import { readLanding } from './3-feel-and-polish/landingsReadAsWhatHappened.js';
@@ -27,7 +28,7 @@ import { runAutoplay } from './game/autoplay.js';
 
 const PILLARS = {
   'a complete flight game': { viewPose, buildTerrainMesh, drawLitInstrumentPanel, buildRunway, buildTargetRing, buildAltitudeSpeedHeadingHud },
-  'fun and depth': { judgeThrottleDiscipline, judgeTurnDiscipline, startMissionWithDifferentGoals, planFuel, watchDamageThatChangesHandling, openSortieDecisions, startAshPlumeClock },
+  'fun and depth': { judgeThrottleDiscipline, judgeTurnDiscipline, startMissionWithDifferentGoals, planFuel, watchDamageThatChangesHandling, openSortieDecisions, startAshPlumeClock, startWeatherFront },
   'feel and polish': { answerControls, followWithoutFighting, readLanding, readCrash, stepFlight },
   'look and originality': { styleForSortie, buildAirframe, flyInstruments },
 };

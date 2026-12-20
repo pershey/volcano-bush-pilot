@@ -1,9 +1,10 @@
 // Briefing screen: one sortie laid out before take-off. The left panel tells the job (brief, stages
 // with their goal names and key numbers, the decisions to expect); the right panel lists what you fly
-// with (aircraft, wind, the ash stage and how fast it spreads, fuel, cargo, pay, the strip's clock).
+// with (front, wind, the ash stage and how fast it spreads, fuel, cargo, pay, the strip's clock).
 // Names come from game.content; a missing GOALS or DECISIONS list falls back to the kind ids.
-// Enter flies the sortie, Escape goes back to the hangar.
+// Left and right pick the weather front, Enter flies the sortie in it, Escape goes back to the hangar.
 import { resolveSpec } from '../flight/refitWorkshop.js';
+import { startWeatherFront, windLine } from '../../2-fun-and-depth/weatherFronts.js';
 import { fittedRefits } from '../progress/saveSlots.js';
 
 function el(tag, className, text) {
@@ -97,7 +98,7 @@ function buildJob(game, sortie) {
   return job;
 }
 
-function buildKit(game, sortie, params) {
+function buildKit(game, sortie, params, front) {
   const content = game.content ?? {};
   const kit = el('div', 'panel scr-kit');
   const craft = (content.AIRCRAFT ?? []).find((a) => a.id === sortie.aircraft);
@@ -112,7 +113,16 @@ function buildKit(game, sortie, params) {
 
   kit.append(el('div', 'panel-title', 'CONDITIONS'));
   const wind = sortie.wind ?? {};
-  kit.append(fact('WIND', `${String(wind.fromDeg ?? 0).padStart(3, '0')}° / ${wind.kt ?? 0} KT`));
+  if (front) {
+    // The picked front, its wind and gusts, and its pay rate, side by side; arrows change it.
+    const weather = startWeatherFront(front, wind);
+    const row = fact('FRONT', `\u25c0 ${String(front.name).toUpperCase()} \u25b6 \u00b7 PAY x${weather.payMul.toFixed(2)}`, weather.payMul > 1 ? 'warn' : '');
+    if (front.summary) row.title = front.summary;
+    kit.append(row);
+    kit.append(fact('WIND', windLine(weather)));
+  } else {
+    kit.append(fact('WIND', `${String(wind.fromDeg ?? 0).padStart(3, '0')}° / ${wind.kt ?? 0} KT`));
+  }
   kit.append(fact('START', `${plain(sortie.start).toUpperCase()} · ${nameOf(content, sortie.origin)} · ${plain(sortie.timeOfDay).toUpperCase()}`));
   if (stage) {
     const radius = stage.radiusKm + stage.growthKmPerMin * startMin;
@@ -134,15 +144,31 @@ function buildKit(game, sortie, params) {
   return kit;
 }
 
-/** Show the briefing for params.sortieId; Enter calls game.actions.fly(sortieId). */
+/** Show the briefing for params.sortieId; arrows pick the front, Enter calls game.actions.fly(sortieId, { front }). */
 export function showBriefingScreen(root, game, params = {}) {
   const sorties = game.content?.SORTIES ?? [];
   const sortie = sorties.find((s) => s.id === params.sortieId) ?? sorties[0];
+  const fronts = game.content?.FRONTS ?? [];
+  const wanted = params.frontId ?? 'settled-air';
+  let frontIndex = Math.max(0, fronts.findIndex((f) => f.id === wanted));
   const screen = el('div', 'scr-root scr-briefing');
-  if (sortie) screen.append(buildJob(game, sortie), buildKit(game, sortie, params));
+  let kit = null;
+  if (sortie) {
+    kit = buildKit(game, sortie, params, fronts[frontIndex]);
+    screen.append(buildJob(game, sortie), kit);
+  }
+  const pickFront = (step) => {
+    if (!sortie || fronts.length < 2) return;
+    frontIndex = (frontIndex + step + fronts.length) % fronts.length;
+    const fresh = buildKit(game, sortie, params, fronts[frontIndex]);
+    kit.replaceWith(fresh);
+    kit = fresh;
+  };
 
   const foot = el('div', 'scr-foot');
-  for (const [key, text] of [['ENTER', 'FLY'], ['ESC', 'HANGAR']]) {
+  const keys = [['ENTER', 'FLY'], ['ESC', 'HANGAR']];
+  if (fronts.length > 1) keys.unshift(['\u2190 \u2192', 'FRONT']);
+  for (const [key, text] of keys) {
     const item = el('span', 'scr-foot-item');
     item.append(el('span', 'key', key), el('span', null, text));
     foot.append(item);
@@ -152,7 +178,9 @@ export function showBriefingScreen(root, game, params = {}) {
 
   const onKey = (ev) => {
     if (ev.repeat) return;
-    if ((ev.code === 'Enter' || ev.code === 'NumpadEnter') && sortie) game.actions?.fly?.(sortie.id);
+    if ((ev.code === 'Enter' || ev.code === 'NumpadEnter') && sortie) game.actions?.fly?.(sortie.id, fronts[frontIndex] ? { front: fronts[frontIndex].id } : {});
+    else if (ev.code === 'ArrowLeft') pickFront(-1);
+    else if (ev.code === 'ArrowRight') pickFront(1);
     else if (ev.code === 'Escape') game.actions?.openHangar?.();
     else return;
     ev.preventDefault();

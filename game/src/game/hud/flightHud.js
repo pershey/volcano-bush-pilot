@@ -37,6 +37,10 @@ export function buildFlightHud(root, game, world) {
   const lose = el('div', '', null, ends);
   el('b', 'lose', 'LOSE ', lose);
   lose.append(ASH_LOSE.replace('LOSE: ', ''));
+  // The weather front flown and the wind it is blowing right now, read from the run each frame.
+  const weather = el('div', 'hud-rule-weather', null, rule);
+  const weatherFront = el('div', 'hud-rule-front', '', weather);
+  const weatherWind = el('div', 'hud-rule-wind', '', weather);
 
   const left = el('div', 'hud-left', null, root);
   const right = el('div', 'hud-right', null, root);
@@ -90,8 +94,14 @@ export function buildFlightHud(root, game, world) {
         asiErrorKt: run.flight.mods.asiErrorKt,
         ashInside: run.ash.inside,
       }, dt);
+      readings.radarAltimeter = Boolean(run.traits && run.traits.radarAltimeter);
       run.readings = readings;
       readouts.update(readings);
+      const wx = run.weather ? run.weather.read : null;
+      if (wx) {
+        setText(weatherFront, `WEATHER FRONT \u00b7 ${String(wx.frontName).toUpperCase()}`);
+        setText(weatherWind, windWords(wx));
+      }
       drawLitInstrumentPanel(instruments, readings, timeSec);
       updateMission(run);
       updateAshClock(run);
@@ -111,4 +121,13 @@ export function buildFlightHud(root, game, world) {
       }
     },
   };
+}
+
+// The wind as a pilot reads it back: where from, the steady wind, the gust peak it reaches, and the
+// crosswind on the landing runway right now.
+function windWords(wx) {
+  const from = String(((Math.round(wx.fromDeg) % 360) + 360) % 360).padStart(3, '0');
+  const gust = wx.gustPeakKt > wx.steadyKt + 0.5 ? ` G${Math.round(wx.gustPeakKt)}` : '';
+  const cross = wx.crossFrom ? ` \u00b7 CROSS ${Math.abs(Math.round(wx.crosswindKt))} ${wx.crossFrom}` : '';
+  return `WIND ${from}\u00b0 ${Math.round(wx.steadyKt)} KT${gust}${cross}`;
 }

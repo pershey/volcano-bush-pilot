@@ -11,7 +11,8 @@ a flight game has to be, and then the assembly:
 1. `1-complete-flight-game/`: `chaseAndCockpitView`, `recognisableTerrain`, `litInstrumentPanel`,
    `runwayAndTargetRings`, `altitudeSpeedHeadingHud`
 2. `2-fun-and-depth/`: `ashPlumeClock`, `throttleDiscipline`, `turnDiscipline`,
-   `missionsWithDifferentGoals`, `fuelPlanning`, `damageThatChangesHandling`, `sortieDecisions`
+   `missionsWithDifferentGoals`, `fuelPlanning`, `damageThatChangesHandling`, `sortieDecisions`,
+   `weatherFronts`
 3. `3-feel-and-polish/`: `controlsAnswerAtEverySpeed`, `cameraNeverFightsThePilot`,
    `landingsReadAsWhatHappened`, `crashesReadAsWhatHappened`, `flightModel`
 4. `4-look-and-originality/`: `terrainAndSkyInOneStyle`, `aircraftThatLooksBuilt`,
@@ -43,7 +44,10 @@ run = {
   pilot,                       // what the player or the autopilot asks for this frame: { pitch, roll, yaw,
                                //   throttle, throttleSet, brake, drop (true on the frame the drop key goes down),
                                //   choose (0 or 1 on the frame a decision key goes down, else null) }
-  env: { wind /* THREE.Vector3, m/s */, groundAt(x, z) },
+  env: { wind /* THREE.Vector3, m/s, rewritten every fixed step by the front */, groundAt(x, z) },
+  weather,                     // weatherFronts: { id, name, payMul, state, read { frontId, frontName, payMul,
+                               //   fromDeg, kt, steadyKt, gustKt, gustPeakKt, gustLevel, gustPeriodSec, sinkFpm,
+                               //   runwayHeadingDeg, headwindKt, crosswindKt, crossFrom, line } }
   world,                       // see below
   clock,                       // ashPlumeClock: { stage, elapsedSec, footprint { x, z, radiusM }, ceilingM }
   ash: { inside, edgeDistM /* + outside, - inside */, density, exposureSec },

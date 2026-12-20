@@ -73,7 +73,7 @@ export function stepFlight(flight, stick, env, dt) {
     stallDrag = 0.1 + over * 1.4;
   }
   cl = Math.max(cl, -0.9) * mods.liftMul;
-  const cd = aero.cd0 + mods.dragAdd + 0.024 * flight.flaps + aero.k * cl * cl + stallDrag + 0.7 * beta * beta;
+  const cd = aero.cd0 * (mods.dragMul ?? 1) + mods.dragAdd + 0.024 * flight.flaps + aero.k * cl * cl + stallDrag + 0.7 * beta * beta;
   if (flight.stalled && !wasStalled) events.push({ type: 'stall', kt: tas / KT });
 
   // Thrust: a propeller turns power into less pull the faster it goes.
@@ -164,7 +164,7 @@ export function stepFlight(flight, stick, env, dt) {
 
 /** Changes to handling that damage and refits apply; 1 and 0 leave the aircraft as built. */
 export function neutralMods() {
-  return { powerMul: 1, liftMul: 1, dragAdd: 0, rollBias: 0, pitchAuthMul: 1, rollAuthMul: 1, yawAuthMul: 1, fuelLeakLph: 0, brakeMul: 1, burnMul: 1, asiErrorKt: 0, visibility: 1, vibration: 0, flapsJam: false };
+  return { powerMul: 1, liftMul: 1, dragAdd: 0, dragMul: 1, rollBias: 0, pitchAuthMul: 1, rollAuthMul: 1, yawAuthMul: 1, fuelLeakLph: 0, brakeMul: 1, burnMul: 1, asiErrorKt: 0, visibility: 1, vibration: 0, flapsJam: false };
 }
 
 /** Aerodynamic constants worked out from the numbers on an aircraft's spec sheet. */

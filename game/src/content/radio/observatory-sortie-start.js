@@ -5,6 +5,6 @@ export default {
   on: 'sortie-start',
   speaker: 'Varn Observatory',
   text: 'Varn is still talking. Plume is drifting east-south-east. Plan your way home around it.',
-  weight: 1,
+  weight: 2,
   oncePerSortie: true,
 };

@@ -13,8 +13,9 @@ import { PLACES } from '../content/places/index.js';
 import { PLUME_STAGES } from '../content/plume/index.js';
 import { MEDALS } from '../content/medals/index.js';
 import { RADIO_LINES } from '../content/radio/index.js';
+import { FRONTS } from '../content/fronts/index.js';
 
-export const CONTENT = { SORTIES, GOALS, DECISIONS, AIRCRAFT, REFITS, FAILURES, AIRFIELDS, PLACES, PLUME_STAGES, MEDALS, RADIO_LINES, goalsByKind: goalByKind, decisionsByKind: decisionByKind };
+export const CONTENT = { SORTIES, GOALS, DECISIONS, AIRCRAFT, REFITS, FAILURES, AIRFIELDS, PLACES, PLUME_STAGES, MEDALS, RADIO_LINES, FRONTS, goalsByKind: goalByKind, decisionsByKind: decisionByKind };
 
 /** Check that every reference between content files resolves; returns a list of problems (empty is good). */
 export function checkContent(content = CONTENT) {
@@ -26,6 +27,7 @@ export function checkContent(content = CONTENT) {
     if (!has(content.AIRCRAFT, sortie.aircraft)) problems.push(`${where}: unknown aircraft ${sortie.aircraft}`);
     if (!has(content.AIRFIELDS, sortie.origin)) problems.push(`${where}: unknown origin ${sortie.origin}`);
     if (!has(content.PLUME_STAGES, sortie.plume.stage)) problems.push(`${where}: unknown plume stage ${sortie.plume.stage}`);
+    if (sortie.front !== undefined && !has(content.FRONTS ?? [], sortie.front)) problems.push(`${where}: unknown weather front ${sortie.front}`);
     for (const stage of sortie.stages) {
       if (!content.goalsByKind(stage.goal)) problems.push(`${where}: unknown goal kind ${stage.goal}`);
       for (const id of pointsNamedBy(stage)) if (!point(id)) problems.push(`${where}: stage "${stage.title}" names unknown point ${id}`);
@@ -36,8 +38,8 @@ export function checkContent(content = CONTENT) {
     }
   }
   const seen = new Set();
-  for (const name of ['SORTIES', 'GOALS', 'DECISIONS', 'AIRCRAFT', 'REFITS', 'FAILURES', 'AIRFIELDS', 'PLACES', 'PLUME_STAGES', 'MEDALS', 'RADIO_LINES']) {
-    for (const entry of content[name]) {
+  for (const name of ['SORTIES', 'GOALS', 'DECISIONS', 'AIRCRAFT', 'REFITS', 'FAILURES', 'AIRFIELDS', 'PLACES', 'PLUME_STAGES', 'MEDALS', 'RADIO_LINES', 'FRONTS']) {
+    for (const entry of content[name] ?? []) {
       const key = `${name}:${entry.id}`;
       if (seen.has(key)) problems.push(`duplicate id ${key}`);
       seen.add(key);

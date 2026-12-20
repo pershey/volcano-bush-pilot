@@ -2,6 +2,7 @@
 // (every count comes from game.counts) and the keys. Panels hug the left, right and bottom edges
 // so the flight over the island behind them stays visible in the middle of the picture.
 // Enter opens the hangar.
+import { COUNTS_ON_ONE_LINE } from '../contentCounts.js';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -55,7 +56,7 @@ function buildControls() {
 /** Tiles for content counts: a big number over its label. Shared look with the hangar. */
 function buildCountTiles(counts, className) {
   const band = el('div', `scr-counts ${className}`);
-  for (const c of counts) {
+  for (const c of counts.slice(0, COUNTS_ON_ONE_LINE)) {
     const tile = el('div', 'scr-count');
     tile.append(el('div', 'big scr-count-n', c.n), el('div', 'scr-count-label', c.label));
     band.append(tile);

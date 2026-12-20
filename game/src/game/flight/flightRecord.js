@@ -8,6 +8,7 @@ export function createFlightRecord(sortie) {
   return {
     sortieId: sortie ? sortie.id : null,
     sortieOrder: sortie ? sortie.order : 0,
+    frontId: null,
     completed: false,
     crashed: false,
     closed: false,
@@ -163,6 +164,7 @@ export function noteEvent(record, event, run) {
 export function closeRecord(record, run) {
   const flight = run.flight;
   record.completed = run.over === 'complete';
+  if (run.weather && run.weather.id) record.frontId = run.weather.id;
   record.crashed = record.crashed || !!run.crash || !!(flight && flight.crashed);
   record.flightSec = run.timeSec ?? record.flightSec;
   if (flight) record.fuelLeftL = flight.fuelL;

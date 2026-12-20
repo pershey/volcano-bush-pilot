@@ -33,6 +33,8 @@ function cleanRecord(raw) {
     bestPayKr: Math.max(0, cleanNumber(r.bestPayKr)),
     medals: Array.isArray(r.medals) ? r.medals.filter((m) => typeof m === 'string') : [],
     lastGrade: typeof r.lastGrade === 'string' || Number.isFinite(r.lastGrade) ? r.lastGrade : null,
+    // Weather fronts this sortie has been completed in; saves from before fronts simply have none yet.
+    fronts: Array.isArray(r.fronts) ? r.fronts.filter((f) => typeof f === 'string') : [],
   };
 }
 
@@ -100,6 +102,7 @@ export function recordSortieResult(progress, summary) {
   if (summary.completed) rec.completed = true;
   if (summary.completed && pay > rec.bestPayKr) rec.bestPayKr = pay;
   for (const id of summary.medals ?? []) if (!rec.medals.includes(id)) rec.medals.push(id);
+  if (summary.completed && typeof summary.frontId === 'string' && !rec.fronts.includes(summary.frontId)) rec.fronts.push(summary.frontId);
   if (summary.landingGrade !== undefined && summary.landingGrade !== null) rec.lastGrade = summary.landingGrade;
   progress.krona += pay;
   saveProgress(progress);

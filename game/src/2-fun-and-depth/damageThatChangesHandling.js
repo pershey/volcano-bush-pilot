@@ -47,6 +47,7 @@ export function applyDamageToHandling(damage, flight) {
   mods.powerMul = 1;
   mods.liftMul = damage.traits.liftMul ?? 1;
   mods.dragAdd = 0;
+  mods.dragMul = damage.traits.dragMul ?? 1;
   mods.rollBias = 0;
   mods.pitchAuthMul = 1;
   mods.rollAuthMul = 1;

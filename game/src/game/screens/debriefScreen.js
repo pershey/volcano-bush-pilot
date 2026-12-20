@@ -105,7 +105,11 @@ function recordPanel(run, record, medals) {
   const medalBox = el('div', 'dbf-medals');
   medalBox.append(el('div', 'label', medals.length ? `MEDALS \u00b7 ${medals.length}` : 'MEDALS'));
   if (medals.length === 0) medalBox.append(el('div', 'dbf-medal-none', 'None this time.'));
-  for (const medal of medals) medalBox.append(el('div', `dbf-medal dbf-tier-${medal.tier}`, [el('span', 'dbf-medal-dot', ''), el('span', 'dbf-medal-name', medal.name), el('span', 'dbf-medal-tier', medal.tier.toUpperCase())]));
+  // The six best medals are listed, gold first; a very good flight earns more than the board has room for.
+  const tierRank = { gold: 0, silver: 1, bronze: 2 };
+  const shown = medals.slice().sort((a, b) => (tierRank[a.tier] ?? 3) - (tierRank[b.tier] ?? 3)).slice(0, 6);
+  for (const medal of shown) medalBox.append(el('div', `dbf-medal dbf-tier-${medal.tier}`, [el('span', 'dbf-medal-dot', ''), el('span', 'dbf-medal-name', medal.name), el('span', 'dbf-medal-tier', medal.tier.toUpperCase())]));
+  if (medals.length > shown.length) medalBox.append(el('div', 'dbf-medal-none', `and ${medals.length - shown.length} more.`));
   panel.append(medalBox);
 
   const grid = el('div', 'dbf-stats');

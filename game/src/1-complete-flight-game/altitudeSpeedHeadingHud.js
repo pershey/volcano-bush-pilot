@@ -51,7 +51,8 @@ export function buildAltitudeSpeedHeadingHud(container) {
 
     const ft = Math.round(Math.max(0, r.altitudeFt) / 10) * 10;
     set('ft', altitude.big, ft.toLocaleString('en-US'));
-    set('agl', agl, `AGL ${Math.round(r.aglFt / 10) * 10} FT`);
+    // A fitted radar altimeter reads the last 500 ft to the foot; without one the height above ground is to the nearest ten.
+    set('agl', agl, r.radarAltimeter && r.aglFt < 500 ? `RADAR ${Math.round(r.aglFt)} FT` : `AGL ${Math.round(r.aglFt / 10) * 10} FT`);
     const fpm = Math.round(r.verticalFpm / 10) * 10;
     const arrow = Math.abs(fpm) < 50 ? '\u25c6' : fpm > 0 ? '\u25b2' : '\u25bc';
     set('fpm', climb, `${arrow} ${Math.abs(fpm)} FPM`);

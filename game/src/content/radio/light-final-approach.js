@@ -5,6 +5,6 @@ export default {
   on: 'final-approach',
   speaker: 'Brine Point Light',
   text: 'Lamp is lit for you. Keep the beam off your left wing and mind the cliff short of the strip.',
-  weight: 1,
+  weight: 2,
   oncePerSortie: true,
 };

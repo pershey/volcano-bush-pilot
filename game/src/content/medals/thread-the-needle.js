@@ -5,5 +5,5 @@ export default {
   name: 'Thread the Needle',
   tier: 'silver',
   description: 'Clear four or more gates in one sortie and miss none.',
-  test: { all: [{ stat: 'gatesCleared', min: 4 }, { stat: 'gatesMissed', max: 0 }] },
+  test: { all: [{ stat: 'completed', is: true }, { stat: 'gatesCleared', min: 4 }, { stat: 'gatesMissed', max: 0 }] },
 };

@@ -17,6 +17,7 @@ import { createFuelPlan, planFuel, fuelForDistanceL } from '../../2-fun-and-dept
 import { createDamage, watchDamageThatChangesHandling, strikeFailure, applyDamageToHandling } from '../../2-fun-and-depth/damageThatChangesHandling.js';
 import { startMissionWithDifferentGoals, stepMission, missionTargets, missionLandingField, skipToStage } from '../../2-fun-and-depth/missionsWithDifferentGoals.js';
 import { openSortieDecisions, watchDecisions, takeDecision } from '../../2-fun-and-depth/sortieDecisions.js';
+import { startWeatherFront, blowWeatherFront, readWeatherFront, frontPayBonus } from '../../2-fun-and-depth/weatherFronts.js';
 import { createFlightRecord, noteFrame, noteEvent, closeRecord } from './flightRecord.js';
 import { createRadio, keyRadio } from './radioOperator.js';
 import { awardMedals } from './medalBoard.js';
@@ -32,12 +33,14 @@ export function startSortieRun(content, world, sortie, options = {}) {
   const spec = resolveSpec(aircraft, refits);
   const traits = refitTraits(refits);
   const stage = content.PLUME_STAGES.find((entry) => entry.id === sortie.plume.stage) ?? content.PLUME_STAGES[0];
-  const windRad = (sortie.wind.fromDeg * Math.PI) / 180;
-  const windMs = sortie.wind.kt * KT;
-  const env = { wind: new THREE.Vector3(-Math.sin(windRad) * windMs, 0, Math.cos(windRad) * windMs), groundAt: world.groundAt };
+  // The weather front: the one the pilot picked, else one the sortie names, else Settled Air (the wind as written).
+  const front = pickFront(content, options.front ?? sortie.front);
+  const weather = startWeatherFront(front, sortie.wind, KT);
+  const env = { wind: new THREE.Vector3(weather.wind.x, weather.wind.y, weather.wind.z), groundAt: world.groundAt };
   const origin = world.fieldById(sortie.origin);
   const run = {
     sortie, aircraft, spec, traits, env, world,
+    weather: { id: weather.id, name: weather.name, payMul: weather.payMul, state: weather, read: readWeatherFront(weather, origin ? origin.headingDeg : null) },
     flight: createFlight(spec, originPose(spec, origin, sortie, world)),
     stick: createStick(sortie.start === 'airborne' ? 0.7 : 0),
     pilot: { pitch: 0, roll: 0, yaw: 0, throttle: 0, throttleSet: null, brake: false, drop: false, choose: null, flapsStep: 0 },
@@ -56,6 +59,7 @@ export function startSortieRun(content, world, sortie, options = {}) {
   };
   run.par = clockStartForPar(sortie, spec, world, stage, run.clock);
   advanceAshClock(run.clock, run.par.startSec);
+  run.record.frontId = weather.id;
   run.flight.cargoKg = run.cargoKg;
   run.flight.fuelL = Math.min(sortie.fuelL, spec.maxFuelL);
   run.tools = makeTools(run);
@@ -79,8 +83,10 @@ export function stepSortieRun(run, frameDt) {
     answerControls(stick, pilot, flight, FIXED_STEP);
     flight.throttle = stick.throttle;
     if (!flight.mods.flapsJam) flight.flaps += Math.max(-0.4 * FIXED_STEP, Math.min(0.4 * FIXED_STEP, run.flapSetting - flight.flaps));
+    blowWeatherFront(run.weather.state, run.timeSec + i * FIXED_STEP, env.wind);
     for (const event of stepFlight(flight, stick, env, FIXED_STEP)) run.events.push(event);
   }
+  run.weather.read = readWeatherFront(run.weather.state, run.landingField ? run.landingField.headingDeg : null);
   advanceAshClock(clock, dt);
   updateAsh(run, dt);
   run.phase = phaseOf(run);
@@ -94,6 +100,10 @@ export function stepSortieRun(run, frameDt) {
   const struck = watchDamageThatChangesHandling(run.damage, flight, { ashInside: run.ash.inside, ashDensity: run.ash.density, events: run.events, firewalledSec: run.throttle.firewalledSec, craterDistM, craterRimM: run.world.crater.rimM }, dt);
   for (const failure of struck) run.events.push({ type: 'damage-taken', part: failure.part.replace('-', ' '), name: failure.name, annunciator: failure.annunciator });
   readContacts(run);
+  // Going past the never-exceed speed is called out once each time it happens.
+  const pastVne = Number.isFinite(flight.read.kt) && flight.read.kt > run.spec.vneKt;
+  if (pastVne && !run.flags.pastVne) run.events.push({ type: 'overspeed', kt: Math.round(flight.read.kt) });
+  run.flags.pastVne = pastVne;
   if (!run.over) {
     stepMission(run.mission, run, dt);
     watchDecisions(run.desk, run, dt);
@@ -118,7 +128,12 @@ export function stepSortieRun(run, frameDt) {
 
 /** What the progress file keeps of a finished run. */
 export function summariseRun(run) {
-  return { sortieId: run.sortie.id, completed: run.over === 'complete', payKr: run.over === 'complete' ? Math.round(run.payKr) : 0, medals: run.medals.map((medal) => medal.id), landingGrade: run.landing ? run.landing.grade : null };
+  return { sortieId: run.sortie.id, frontId: run.weather ? run.weather.id : null, completed: run.over === 'complete', payKr: run.over === 'complete' ? Math.round(run.payKr) : 0, medals: run.medals.map((medal) => medal.id), landingGrade: run.landing ? run.landing.grade : null };
+}
+
+function pickFront(content, frontId) {
+  const fronts = content.FRONTS ?? [];
+  return fronts.find((entry) => entry.id === frontId) ?? fronts.find((entry) => entry.id === 'settled-air') ?? fronts[0] ?? null;
 }
 
 function originPose(spec, origin, sortie, world) {
@@ -225,7 +240,7 @@ function readContacts(run) {
   for (const event of run.events.slice()) {
     if (event.type === 'stall') {
       run.lastStallSec = run.timeSec;
-      run.events.push({ type: 'stall-warning', speed: Math.round(event.kt) });
+      run.events.push({ type: 'stall-warning', kt: Math.round(event.kt) });
     } else if (event.type === 'liftoff') {
       // The radio operator keys its take-off lines from this lift-off; a new landing can now be read.
       run.landingTrack = null;
@@ -234,7 +249,7 @@ function readContacts(run) {
       const field = event.runwayId ? world.fieldById(event.runwayId) : null;
       run.landingTrack = { touchdown: event, field, rel: field ? runwayRelative(field, event.x, event.z) : null, bounces: 0, stopped: false };
       run.landing = landingReading(run, 0, false);
-      run.events.push({ type: run.landing.points >= 3 ? 'touchdown-smooth' : run.landing.points === 2 ? 'touchdown-firm' : 'touchdown-hard', sink: Math.round(event.sinkFpm), speed: Math.round(event.kt), strip: field ? field.name : 'open ground' });
+      run.events.push({ type: run.landing.points >= 3 ? 'touchdown-smooth' : run.landing.points === 2 ? 'touchdown-firm' : 'touchdown-hard', sinkFpm: Math.round(event.sinkFpm), kt: Math.round(event.kt), strip: field ? field.name : 'open ground' });
     } else if (event.type === 'bounce' && run.landingTrack) {
       run.landingTrack.bounces += 1;
     } else if (event.type === 'crash') {
@@ -299,6 +314,12 @@ function endRun(run, outcome, reason) {
       const bonus = run.landing.points * 25;
       run.payKr += bonus;
       run.payNotes.push(`LANDING ${run.landing.grade}: +${bonus} KR`);
+    }
+    // The front's rate goes on last, over everything the sortie earned; Settled Air adds nothing.
+    const weatherBonus = frontPayBonus(run.weather.state, run.payKr);
+    if (weatherBonus) {
+      run.payKr += weatherBonus.bonusKr;
+      run.payNotes.push(weatherBonus.note);
     }
     const margin = Math.max(0, Math.round(run.stripClosesInSec));
     run.payNotes.push(`${formatClock(margin)} LEFT ON THE ASH CLOCK`);

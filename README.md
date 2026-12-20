@@ -12,11 +12,12 @@ land before the ash closes the strip you are heading for.
 The one rule: **the ash spreads every minute; fly the sortie and land before your strip closes.**
 
 - 12 sorties, each a chain of stages of different goal kinds (9 kinds)
-- 6 aircraft with their own handling, 14 refits to buy between sorties
-- 10 failures that change how the aircraft flies (less power, a wing that pulls, half the brakes)
+- 5 weather fronts to fly any sortie under (gusts, crosswind, downdraughts, a better rate of pay): 60 flights
+- 6 aircraft with their own handling, 24 refits to buy between sorties
+- 16 failures that change how the aircraft flies (less power, a wing that pulls, half the brakes)
 - 5 decisions that the sortie puts to you in the air, with their cost in fuel, time and pay
 - 6 airstrips that close one by one as the plume grows through 5 stages
-- throttle discipline and turn discipline that multiply the pay; 16 medals; 30 radio lines
+- throttle discipline and turn discipline that multiply the pay; 30 medals; 60 radio lines
 - a chase view and a cockpit view, eight lit instruments, an island map, and a debrief that reads
   every landing and crash back as what happened
 

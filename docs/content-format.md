@@ -111,6 +111,16 @@ vne: 0..25, `seconds` 2..8), `over-g` (`g` 3.2..4.5), `hard-landing` (`fpm` 500.
 1800..3600, `ashDensity` 0.2..1.0 rising, `driftDeg` 100..140, `driftKmPerMin` 0.05..0.25,
 `visibilityKm` 14 falling to 4, `skyTint` (`#rrggbb`, from pale straw at stage 1 to dark umber at 5).
 
+## Weather fronts (`content/fronts/id.js`) - sample: `cinder-squall.js`
+
+`order` 1.., `name`, `summary` (one sentence), `windKtAdd` 0..10 and `windKtMul` 1..1.3 (the steady wind is
+the sortie's `kt` times the multiplier plus the add, at most 45 kt), `veerDeg` -90..90 (turns the sortie's
+wind; optional `fromDeg` replaces its direction first), `gustKt` 0..14 on top of the steady wind,
+`gustPeriodSec` 6..20 (one sharp peak per period, from the clock, never random), `downdraftMs` 0..4 (sinking
+air at each gust peak), `payMul` 1..1.5 (applied to the finished sortie's pay, harder fronts higher).
+`settled-air` is the default: every number neutral, `payMul` 1, the sortie flown exactly as written. A
+sortie may name a default with `front: id`; the briefing's arrow keys pick another.
+
 ## Medals (`content/medals/id.js`) - sample: `feather-touch.js`
 
 `tier`: `bronze`, `silver`, `gold`. `test: { all: [...] }` with entries `{ stat, min }`, `{ stat, max }`

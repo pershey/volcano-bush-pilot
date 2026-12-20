@@ -83,6 +83,18 @@ export function drawIslandMap(map, run, target = run.nextTarget ?? null) {
     g.lineWidth = 2;
     g.stroke();
   }
+  // With the fuel range plotter fitted, a ring shows how far the fuel on board will carry in still air.
+  const rangeKm = run.traits?.rangeRing ? run.fuel?.rangeKm ?? 0 : 0;
+  if (pos && rangeKm > 0) {
+    const [ax, ay] = toMap(view, pos.x, pos.z);
+    g.strokeStyle = AMBER;
+    g.lineWidth = 1;
+    g.setLineDash([2, 3]);
+    g.beginPath();
+    g.arc(ax, ay, rangeKm * 1000 * view.scale, 0, Math.PI * 2);
+    g.stroke();
+    g.setLineDash([]);
+  }
   if (pos) drawAircraft(g, view, pos, run.flight.read?.headingDeg ?? 0);
   drawNorth(g, cssW);
   drawScale(g, view, cssH);

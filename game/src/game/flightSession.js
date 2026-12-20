@@ -32,6 +32,8 @@ export function beginSession(session, sortieId, options = {}) {
   world.windDeg = sortie.wind.fromDeg;
   const refits = fittedRefits(game.progress, sortie.aircraft, content.REFITS);
   session.run = startSortieRun(content, world, sortie, { ...options, refits });
+  // The windsocks follow the front's steady wind (Settled Air: the sortie's own wind, as before).
+  if (session.run.weather) world.windDeg = session.run.weather.state.fromDeg;
   if (session.wreck) clearWreck(session.wreck);
   session.wreck = null;
   if (session.airframe) world.scene.remove(session.airframe);

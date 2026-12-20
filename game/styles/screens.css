@@ -64,6 +64,9 @@
 .scr-keycaps { display: flex; gap: 4px; }
 .scr-keyaction { color: var(--dim); font-size: 15px; letter-spacing: 0.05em; text-transform: uppercase; }
 .scr-title-foot { position: absolute; left: 24px; right: 24px; bottom: 20px; display: grid; gap: 12px; }
+/* Eleven tiles share the title's width, so their labels are set a little tighter than the hangar's nine. */
+.scr-counts-title .scr-count { padding-left: 2px; padding-right: 2px; }
+.scr-counts-title .scr-count-label { font-size: 14px; letter-spacing: 0.05em; }
 .scr-go {
   justify-self: center;
   display: flex;
