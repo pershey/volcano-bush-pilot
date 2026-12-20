@@ -85,8 +85,15 @@ export function animateWorld(world, clock, camera, timeSec) {
 /** Shade the ash that has reached the ground: fog closes in as the aircraft goes deeper into the plume. */
 export function fogForAsh(world, ashDensity, glassVisibility) {
   if (!world.styled || !world.scene.fog) return;
-  const clear = world.styled.style.fogFarM;
+  const { style } = world.styled;
+  const fog = world.scene.fog;
   const thick = 1 - Math.min(0.85, ashDensity * 0.9);
-  const want = clear * thick * (0.55 + 0.45 * glassVisibility);
-  world.scene.fog.far += (want - world.scene.fog.far) * 0.06;
+  const want = style.fogFarM * thick * (0.55 + 0.45 * glassVisibility);
+  fog.far += (want - fog.far) * 0.06;
+  fog.near = Math.min(2600, fog.far * 0.2);
+  // Clear air keeps the sky's haze; inside the plume the fog turns to the ash's own umber.
+  FOG_TINT.copy(style.haze).lerp(style.ash, Math.min(0.85, ashDensity * 1.2));
+  fog.color.lerp(FOG_TINT, 0.06);
 }
+
+const FOG_TINT = new THREE.Color();

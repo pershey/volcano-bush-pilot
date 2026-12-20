@@ -47,7 +47,7 @@ export function buildFeelBoard(parent) {
   const answerBar = bar(board);
   const throttle = row(board, 'THROTTLE');
   const throttleBar = bar(board);
-  const flaps = row(board, 'FLAPS \u00b7 BRAKE');
+  const flaps = row(board, 'FLAP \u00b7 BRK');
   const view = row(board, 'CAMERA');
   const camera = row(board, 'FOLLOWS IN');
 

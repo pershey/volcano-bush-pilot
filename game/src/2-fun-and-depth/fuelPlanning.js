@@ -53,13 +53,15 @@ export function planFuel(plan, flight, route, dt) {
   return plan;
 }
 
-/** What the sum means, in the words the HUD shows after the arrow. */
+/** What the sum means: the margin set against the line it has crossed, and what to do about it. */
 export function fuelVerdict(plan) {
-  if (plan.state === 'DRY') return 'TANKS DRY: GLIDE';
-  if (plan.state === 'SHORT') return 'WILL NOT REACH: DIVERT';
-  if (plan.state === 'RESERVE') return 'INTO RESERVE: LAND NOW';
-  if (plan.state === 'BINGO') return 'BINGO: TURN FOR THE STRIP';
-  return 'FUEL OK';
+  const margin = Math.round(plan.marginL);
+  const bingoL = plan.reserveL * 2;
+  if (plan.state === 'DRY') return 'TANKS DRY \u2192 GLIDE TO A STRIP';
+  if (plan.state === 'SHORT') return `${margin} L SHORT \u2192 WILL NOT REACH: DIVERT`;
+  if (plan.state === 'RESERVE') return `${margin} L < RESERVE ${plan.reserveL} L \u2192 LAND NOW`;
+  if (plan.state === 'BINGO') return `${margin} L < BINGO ${bingoL} L \u2192 TURN FOR THE STRIP`;
+  return `${margin} L \u2265 BINGO ${bingoL} L \u2192 FUEL OK`;
 }
 
 /** Litres needed to fly a distance at the current burn and speed: what a divert or a go-around costs. */

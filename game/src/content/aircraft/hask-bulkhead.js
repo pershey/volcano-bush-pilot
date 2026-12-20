@@ -31,7 +31,7 @@ export default {
     propBlades: 3,
     tail: 't-tail',
     registration: 'KA-HBK',
-    colors: { body: '#6b7552', trim: '#d8b23a', wing: '#5e6749', cowl: '#2a2d26' },
+    colors: { body: '#f1ede0', trim: '#1f6f78', wing: '#e8622c', cowl: '#263238' },
   },
   quirks: ['Plan every turn a kilometre early', 'Heavy nose on landing; hold it off or the nosewheel takes the blame'],
 };

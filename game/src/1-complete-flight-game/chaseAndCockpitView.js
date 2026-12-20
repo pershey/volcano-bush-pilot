@@ -1,5 +1,6 @@
-// The two views a flight game is flown from. The chase view sits behind and above the tail with the
-// whole aircraft in frame, low in the picture, so the runway or the next ring is seen over its nose;
+// The two views a flight game is flown from. The chase view sits behind the tail, above it and a
+// little to the right, with the whole aircraft in frame low in the picture, so the runway or the next
+// ring is seen past its nose and never behind it;
 // the cockpit view sits at the pilot's eye behind the cowl with the instrument panel under the glass.
 // Each view only says where the camera would like to be: the rig in 3-feel-and-polish decides how it
 // gets there. Imports the vendored library only.
@@ -10,18 +11,26 @@ export const VIEWS = [
   { id: 'cockpit', name: 'COCKPIT VIEW', hint: 'instruments under the glass' },
 ];
 
-/** The chase view: behind the tail along the heading, a little above, looking past the nose. */
+// Where the chase camera sits, in aircraft lengths from the airframe.
+// lookUp lifts the aim point so the horizon sits just above mid-frame and the sky is in the picture.
+export const CHASE_SEAT = { back: 2.45, right: 0.62, up: 0.5, lookUp: 1.0 };
+
+/**
+ * The chase view: behind the tail and over the right wing root, a little above, looking past the nose.
+ * Standing off to one side keeps the airframe from covering the runway or the ring it is flying at,
+ * and shows the top of the wing so bank reads at a glance.
+ */
 export function chaseViewPose(flight, pose = newPose()) {
   const length = flight.spec.lengthM;
   const heading = (flight.read.headingDeg * Math.PI) / 180;
   const climb = clamp((flight.read.pitchDeg * Math.PI) / 180, -0.5, 0.5) * 0.55;
   AHEAD.set(Math.sin(heading) * Math.cos(climb), Math.sin(climb), -Math.cos(heading) * Math.cos(climb));
-  pose.position.copy(flight.pos).addScaledVector(AHEAD, -length * 2.3);
-  pose.position.y += length * 0.52;
-  pose.target.copy(flight.pos).addScaledVector(AHEAD, length * 9);
-  pose.target.y += length * 0.5;
-  const bank = (flight.read.rollDeg * Math.PI) / 180 * 0.32;
   RIGHT.set(Math.cos(heading), 0, Math.sin(heading));
+  pose.position.copy(flight.pos).addScaledVector(AHEAD, -length * CHASE_SEAT.back).addScaledVector(RIGHT, length * CHASE_SEAT.right);
+  pose.position.y += length * CHASE_SEAT.up;
+  pose.target.copy(flight.pos).addScaledVector(AHEAD, length * 9);
+  pose.target.y += length * CHASE_SEAT.lookUp;
+  const bank = (flight.read.rollDeg * Math.PI) / 180 * 0.32;
   pose.up.set(0, 1, 0).addScaledVector(RIGHT, Math.sin(bank)).normalize();
   pose.pivot = flight.pos;
   pose.rigid = false;

@@ -30,7 +30,7 @@ export function buildMissionPanel(parent, sortieCount) {
       setClass(row.root, `hud-stage ${stage.status}`);
       setText(row.mark, MARK[stage.status] ?? MARK.todo);
       setText(row.goal, String(stage.goalName).toUpperCase());
-      setText(row.title, stage.status === 'active' ? stage.title : stage.status === 'done' ? 'done' : stage.title);
+      setText(row.title, stage.status === 'active' ? 'now' : stage.status === 'done' ? 'done' : 'next');
       if (stage.status === 'active') active = stage;
     });
     const lines = active ? active.lines.slice(0, 3) : [];

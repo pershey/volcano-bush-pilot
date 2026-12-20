@@ -20,7 +20,10 @@ export function buildDecisionPanel(parent, decisionsByKind) {
     if (open) {
       setClass(board, 'panel hud-decision open');
       setText(head, `DECISION \u00b7 ${open.title}`);
-      setText(question, `${formatClock(Math.ceil(open.secondsLeft))} TO CHOOSE \u00b7 ${open.question}`);
+      const lead = `${formatClock(Math.ceil(open.secondsLeft))} TO CHOOSE \u00b7 `;
+      const asked = String(open.question);
+      // The line holds about 42 characters: a longer question keeps only its last sentence, the ask itself.
+      setText(question, lead + (lead.length + asked.length <= 42 ? asked : asked.split('. ').pop()));
       options.forEach((option, index) => {
         const choice = open.options[index];
         option.row.style.display = choice ? '' : 'none';

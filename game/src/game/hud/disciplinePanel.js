@@ -13,7 +13,7 @@ export function buildDisciplinePanel(parent) {
   return (run) => {
     const t = run.throttle;
     const u = run.turn;
-    setText(head, `THROTTLE AND TURN DISCIPLINE \u00b7 PAY \u00d7${disciplineMultiplier(t, u)}`);
+    setText(head, `THROTTLE AND TURN DISCIPLINE \u00d7${disciplineMultiplier(t, u)}`);
     setText(throttle.mult, `\u00d7${t.multiplier}`);
     setText(throttle.note, t.note);
     setClass(throttle.note, `hud-disc-note ${verdictClass(t.grade)}`);

@@ -1,6 +1,7 @@
 // The FUEL PLANNING panel: litres on board, the burn the engine is really making, minutes and
 // kilometres left, and the one sum that matters, worked out every frame from the flight itself:
-// fuel on board minus fuel to the strip equals the margin, set against the reserve, with the verdict.
+// fuel on board minus fuel to the strip equals the margin, set against the bingo and reserve lines,
+// with the verdict. Range is at the speed being flown now.
 import { el, setText, setClass, panel, bar } from './dom.js';
 
 const STATE_CLASS = { OK: 'good', BINGO: 'warn', RESERVE: 'bad', SHORT: 'bad', DRY: 'bad' };
@@ -24,7 +25,7 @@ export function buildFuelPanel(parent) {
     setText(sub, `BURN ${Math.round(plan.burnLph)} L/H \u00b7 ${Math.round(plan.enduranceMin)} MIN \u00b7 ${Math.round(plan.rangeKm)} KM`);
     gauge(plan.remainingL / Math.max(plan.maxFuelL, 1), tone === 'good' ? 'good' : tone === 'warn' ? '' : 'bad');
     setText(sum, plan.line);
-    setText(verdict, `RESERVE ${plan.reserveL} L \u2192 ${plan.verdict}`);
+    setText(verdict, plan.verdict);
     setClass(verdict, `hud-fuel-verdict ${tone}`);
   };
 }

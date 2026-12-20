@@ -12,7 +12,7 @@ const LANDING_KINDS = ['precision-landing', 'medevac-pickup'];
 export default {
   id: 'land-or-go-around',
   title: 'Land or go around',
-  question: 'Short final. Are you happy with this approach?',
+  question: 'On final. Land this one?',
   maxOffers: 3,
 
   offerWhen(run, params) {
