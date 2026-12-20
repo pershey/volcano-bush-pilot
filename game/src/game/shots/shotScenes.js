@@ -17,6 +17,7 @@ export const SHOT_SCENES = {
       fromStage: 3,
       finalM: 4200,
       autopilot: true,
+      front: 'varn-fall-wind',
       carry: { fuelL: 24, closesInSec: 185, flownSec: 742, cargoKg: 410, failures: ['ash-choked-intake', 'wrinkled-left-wing', 'cracked-gear-leg'] },
     });
     game.session.autopilot.decideUnderSec = 1;
@@ -33,6 +34,14 @@ export const SHOT_SCENES = {
   hangar: (game) => {
     game.actions.openHangar('first-light-mail');
     game.session.orbitRad = 1.85;
+  },
+  // The title: the rule, how you win and lose, how much game there is, and the keys.
+  title: (game) => {
+    game.actions.openTitle();
+  },
+  // The briefing before a sortie: the route, the conditions and the weather front the pilot picks.
+  briefing: (game) => {
+    game.actions.openBriefing('first-ash-sample');
   },
   // The debrief: the autopilot flies the last stage of sortie 1 to a stop, and the game reads the landing back.
   debrief: (game) => {
