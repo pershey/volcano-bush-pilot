@@ -18,18 +18,23 @@ export function buildRunway(field, palette) {
   group.add(strip);
   const half = field.lengthM / 2;
   if (field.lights) {
-    const lamp = new THREE.SphereGeometry(1.1, 6, 5);
-    const white = new THREE.MeshBasicMaterial({ color: '#fff2c4', fog: false });
-    const green = new THREE.MeshBasicMaterial({ color: '#5cff8a', fog: false });
-    const red = new THREE.MeshBasicMaterial({ color: '#ff4a3a', fog: false });
-    for (let z = -half; z <= half + 0.1; z += 60) {
-      for (const side of [-1, 1]) group.add(at(new THREE.Mesh(lamp, white), side * (field.widthM / 2 + 2), 0.9, z));
+    const white = [];
+    const green = [];
+    const red = [];
+    for (let z = -half; z <= half + 0.1; z += 45) {
+      for (const side of [-1, 1]) white.push(side * (field.widthM / 2 + 2), 0.9, z);
     }
-    for (let x = -field.widthM / 2; x <= field.widthM / 2 + 0.1; x += field.widthM / 6) {
-      group.add(at(new THREE.Mesh(lamp, green), x, 0.9, half + 3));
-      group.add(at(new THREE.Mesh(lamp, red), x, 0.9, -half - 3));
+    for (let x = -field.widthM / 2; x <= field.widthM / 2 + 0.1; x += field.widthM / 8) {
+      green.push(x, 0.9, half + 3);
+      red.push(x, 0.9, -half - 3);
     }
-    for (let k = 1; k <= 5; k++) group.add(at(new THREE.Mesh(lamp, white), 0, 1.2, half + 3 + k * 60));
+    // The approach line: a lamp every 30 m out to 300 m before the numbers, with two cross bars, the
+    // far one wider, so the way in reads from a long way out.
+    for (let k = 1; k <= 10; k++) white.push(0, 1.2, half + 3 + k * 30);
+    for (const [outM, halfBarM] of [[150, field.widthM * 0.45], [300, field.widthM * 0.7]]) {
+      for (let x = -halfBarM; x <= halfBarM + 0.1; x += halfBarM / 3) white.push(x, 1.2, half + 3 + outM);
+    }
+    group.add(lampPoints(white, '#fff2c4', 5), lampPoints(green, '#5cff8a', 6), lampPoints(red, '#ff4a3a', 6));
   }
   // Approach slope lights beside the touchdown zone: four boxes, red below the glide path, white above.
   const slope = new THREE.Group();
@@ -141,6 +146,34 @@ function paintRunway(field, palette) {
     ctx.restore();
   }
   return canvas;
+}
+
+/**
+ * Runway lamps drawn as points that keep their size on screen: a strip's lights read from a long way
+ * out, the way real ones do, and stay small beside the aircraft when it is parked next to one.
+ */
+function lampPoints(positions, color, sizePx) {
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  const lamps = new THREE.Points(geometry, new THREE.PointsMaterial({ color, size: sizePx, sizeAttenuation: false, map: lampDot(), alphaTest: 0.5, fog: false }));
+  lamps.name = 'runway-lamps';
+  return lamps;
+}
+
+let lampDotTexture = null;
+
+function lampDot() {
+  if (lampDotTexture) return lampDotTexture;
+  const canvas = document.createElement('canvas');
+  canvas.width = 32;
+  canvas.height = 32;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.arc(16, 16, 15, 0, Math.PI * 2);
+  ctx.fill();
+  lampDotTexture = new THREE.CanvasTexture(canvas);
+  return lampDotTexture;
 }
 
 function at(mesh, x, y, z) {

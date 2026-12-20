@@ -302,6 +302,8 @@ function endRun(run, outcome, reason) {
     }
     const margin = Math.max(0, Math.round(run.stripClosesInSec));
     run.payNotes.push(`${formatClock(margin)} LEFT ON THE ASH CLOCK`);
+    // The record's margin is the same reading, taken at the stop, so the debrief shows one number.
+    if (run.record) run.record.marginToClosureSec = margin;
   } else {
     run.payNotes.push('NO PAY: SORTIE FAILED');
   }

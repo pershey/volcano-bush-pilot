@@ -172,6 +172,9 @@ export function animateAirframe(group, flight, stick, timeSec, fromCockpit = fal
     engine.disc.material.opacity = Math.min(0.34, rpm / 5200);
     // From the pilot's seat a turning propeller is only a shimmer; from outside the blades strobe.
     engine.blades.visible = fromCockpit ? rpm < 250 : rpm < 1500 || Math.floor(timeSec * 30) % 2 === 0;
+    // The pilot's eye sits just behind a nose engine, inside the camera's near distance of its cowl:
+    // the spinner in front would show through, so it is drawn from outside only.
+    engine.spinner.visible = !(fromCockpit && engine.group.position.x === 0);
   }
   parts.beacon.visible = (timeSec % 1.2) < 0.18;
   group.position.copy(flight.pos);
@@ -205,7 +208,7 @@ function buildEngine(length, width, bladeCount, paint) {
   const disc = new THREE.Mesh(new THREE.CircleGeometry(bladeLength, 24), new THREE.MeshBasicMaterial({ color: '#d8d2c2', transparent: true, opacity: 0.2, side: THREE.DoubleSide, depthWrite: false }));
   hub.add(blades, disc);
   group.add(cowl, spinner, hub);
-  return { group, hub, blades, disc };
+  return { group, hub, blades, disc, spinner };
 }
 
 function box(x, y, z, material) {

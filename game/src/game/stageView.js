@@ -1,7 +1,8 @@
 // The stage: one 1280 x 800 picture, scaled as a whole to whatever window it is in, with the WebGL
 // renderer and the camera behind the HUD. In flight the camera's view is shifted upward so the centre
 // of the 3D picture sits in the open middle of the HUD, above the instrument row, and the aircraft and
-// the runway are never hidden behind a panel.
+// the runway are never hidden behind a panel. The hangar and the debrief shift it the same way, to
+// the part of their layout that no board covers.
 import * as THREE from '../../vendor/three.module.min.js';
 
 export const STAGE_SIZE = { width: 1280, height: 800 };
@@ -14,7 +15,7 @@ export function createStageView(canvas, stageElement) {
   renderer.setSize(STAGE_SIZE.width, STAGE_SIZE.height, false);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   const camera = new THREE.PerspectiveCamera(56, STAGE_SIZE.width / STAGE_SIZE.height, 0.6, 70000);
-  const view = { renderer, camera, scale: 1, lifted: false };
+  const view = { renderer, camera, scale: 1, framedFor: null };
 
   const fit = () => {
     const scale = Math.min(globalThis.innerWidth / STAGE_SIZE.width, globalThis.innerHeight / STAGE_SIZE.height);
@@ -29,11 +30,22 @@ export function createStageView(canvas, stageElement) {
   return view;
 }
 
-/** Shift the picture up for flight (the HUD's open middle) or centre it for the screens. */
-export function liftViewForHud(view, lifted) {
-  if (view.lifted === lifted) return;
-  view.lifted = lifted;
-  if (lifted) view.camera.setViewOffset(STAGE_SIZE.width, STAGE_SIZE.height, 0, FLIGHT_LIFT_PX, STAGE_SIZE.width, STAGE_SIZE.height);
+// Where the centre of the 3D picture sits on the stage for each screen, in pixels right and down of
+// the stage's own centre: up into the HUD's open middle in flight, down and right into the open
+// floor of the hangar and the briefing beside their panels, between the two boards in the debrief.
+const PICTURE_CENTRE = {
+  flight: { right: 0, down: -FLIGHT_LIFT_PX },
+  hangar: { right: 250, down: 178 },
+  briefing: { right: 0, down: 0 },
+  debrief: { right: 310, down: -236 },
+};
+
+/** Frame the 3D picture for a screen, so the aircraft stands in the open part of that screen's layout. */
+export function frameViewFor(view, mode) {
+  if (view.framedFor === mode) return;
+  view.framedFor = mode;
+  const centre = PICTURE_CENTRE[mode];
+  if (centre && (centre.right !== 0 || centre.down !== 0)) view.camera.setViewOffset(STAGE_SIZE.width, STAGE_SIZE.height, -centre.right, -centre.down, STAGE_SIZE.width, STAGE_SIZE.height);
   else view.camera.clearViewOffset();
   view.camera.updateProjectionMatrix();
 }

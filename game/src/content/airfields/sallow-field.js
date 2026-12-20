@@ -9,7 +9,7 @@ export default {
   z: 3400,
   headingDeg: 300,
   lengthM: 900,
-  widthM: 30,
+  widthM: 42,
   surface: 'asphalt',
   lights: true,
   services: ['fuel', 'repair', 'cargo'],

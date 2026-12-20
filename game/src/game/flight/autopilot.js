@@ -12,7 +12,8 @@ const GLIDE_TAN = Math.tan((3.6 * Math.PI) / 180);
 
 /** The autopilot's own memory between frames. */
 export function createAutopilot() {
-  return { mode: 'enroute', dropCooldown: 0, flaring: false, note: 'AUTOPILOT: EN ROUTE' };
+  // decideUnderSec: how long it leaves a question on the panel before answering it, as seconds left to choose.
+  return { mode: 'enroute', dropCooldown: 0, flaring: false, decideUnderSec: 10, note: 'AUTOPILOT: EN ROUTE' };
 }
 
 /** Fill run.pilot for this frame from the next target. */
@@ -25,7 +26,7 @@ export function flyByAutopilot(auto, run, dt) {
   pilot.yaw = 0;
   pilot.throttle = 0;
   pilot.brake = false;
-  if (run.desk.open && run.desk.open.secondsLeft < 10) pilot.choose = autoChoice(run);
+  if (run.desk.open && run.desk.open.secondsLeft < auto.decideUnderSec) pilot.choose = autoChoice(run);
   if (!flight.onGround) auto.takeoffFieldId = null;
   if (!target) {
     pilot.throttleSet = flight.onGround ? 0 : 0.6;

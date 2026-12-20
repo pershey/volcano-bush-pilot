@@ -1,5 +1,5 @@
-/* Debrief screen: result band on top, WHAT HAPPENED bottom left, SORTIE RECORD bottom right, keys below.
-   The top middle is left empty so the stopped aircraft or the wreck shows through from the 3D scene.
+/* Debrief screen: result band top left, WHAT HAPPENED bottom left, SORTIE RECORD bottom right, keys below.
+   The top right is left empty so the stopped aircraft or the wreck shows through from the 3D scene.
    Uses the palette.css variables and the panels.css shared classes; every class here starts with dbf-.
    Drawn for 1280 x 800 and kept readable when that picture is shrunk to 768 x 480. */
 
@@ -18,16 +18,21 @@
 
 .dbf-root .panel { pointer-events: auto; }
 
+/* The result band sits over the WHAT HAPPENED board, so the top right of the stage stays open for
+   the aircraft where it stopped. */
 .dbf-band {
-  align-self: center;
+  align-self: flex-start;
   display: flex;
   align-items: baseline;
-  gap: 18px;
-  max-width: 880px;
-  padding: 10px 22px;
+  column-gap: 18px;
+  row-gap: 2px;
+  width: 600px;
+  max-width: 52%;
+  box-sizing: border-box;
+  padding: 10px 20px;
   flex-wrap: wrap;
-  justify-content: center;
-  text-align: center;
+  justify-content: flex-start;
+  text-align: left;
 }
 
 .dbf-result { font-family: var(--font-num); font-size: 30px; letter-spacing: 0.14em; font-weight: 700; }

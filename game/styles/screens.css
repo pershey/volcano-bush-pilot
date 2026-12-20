@@ -94,7 +94,7 @@
 .scr-sortie-state { font-size: 13px; letter-spacing: 0.06em; color: var(--dim); }
 .scr-sortie-sub { padding-left: 28px; font-size: 13px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-transform: capitalize; }
 
-.scr-side { right: 20px; top: 116px; bottom: 58px; width: 500px; padding: 8px 14px; display: flex; flex-direction: column; gap: 6px; }
+.scr-side { right: 20px; top: 116px; max-height: 626px; width: 500px; padding: 8px 14px; display: flex; flex-direction: column; gap: 6px; }
 .scr-craft-name { font-size: 20px; color: var(--ink); font-weight: 700; }
 .scr-craft-role { margin-bottom: 4px; }
 .scr-bars { display: grid; gap: 1px; }

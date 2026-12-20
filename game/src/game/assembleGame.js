@@ -4,7 +4,7 @@
 import { CONTENT, checkContent, nextSortieFor } from './gameContent.js';
 import { countContent } from './contentCounts.js';
 import { buildWorld, styleWorldForSortie, animateWorld } from './world/buildWorld.js';
-import { createStageView, liftViewForHud, renderStage, orbitCamera } from './stageView.js';
+import { createStageView, frameViewFor, renderStage, orbitCamera } from './stageView.js';
 import { buildFlightHud } from './hud/flightHud.js';
 import { createFlightSession, beginSession, stepSession, showSessionParked } from './flightSession.js';
 import { summariseRun } from './flight/sortieRunner.js';
@@ -53,7 +53,7 @@ export function assembleGame(page) {
     input.enabled = flying;
     input.held.clear();
     input.taps.length = 0;
-    liftViewForHud(view, flying);
+    frameViewFor(view, mode);
     screen = open ? open() : null;
   };
 

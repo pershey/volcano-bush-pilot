@@ -9,7 +9,9 @@ import { runwayRelative } from '../../1-complete-flight-game/runwayAndTargetRing
 const SETTLE_FRAMES = 45;
 
 export const SHOT_SCENES = {
-  // Sortie 9 of 12 at its last stage: heavy, hurt, short of fuel, on final to Sallow 30 with the ash close behind.
+  // Sortie 9 of 12 at its last stage: heavy, hurt, short of fuel, on short final to Sallow 30 with the
+  // ash close behind. The autopilot leaves the land-or-go-around question open to its last seconds,
+  // as a pilot may, so the picture is taken with the runway close and the question still on the panel.
   cover: (game) => {
     const run = game.actions.fly('last-lift-from-hask', {
       fromStage: 3,
@@ -17,12 +19,15 @@ export const SHOT_SCENES = {
       autopilot: true,
       carry: { fuelL: 24, closesInSec: 185, flownSec: 742, cargoKg: 410, failures: ['ash-choked-intake', 'wrinkled-left-wing', 'cracked-gear-leg'] },
     });
-    flyDownFinal(game, run, -560, true);
+    game.session.autopilot.decideUnderSec = 1;
+    flyDownFinal(game, run, -240, 2.6);
   },
-  // Sortie 1 at its last stage, from the pilot's seat: a clean dawn approach in the Packmule.
+  // Sortie 1 at its last stage, from the pilot's seat: a clean dawn approach in the Packmule, held the
+  // same way while the question is still open.
   cockpit: (game) => {
-    const run = game.actions.fly('first-light-mail', { fromStage: 2, finalM: 2800, autopilot: true, view: 'cockpit', carry: { fuelL: 22, clockSec: 270, flownSec: 270, cargoKg: 0 } });
-    flyDownFinal(game, run, -620);
+    const run = game.actions.fly('first-light-mail', { fromStage: 2, finalM: 4200, autopilot: true, view: 'cockpit', carry: { fuelL: 22, clockSec: 270, flownSec: 270, cargoKg: 0 } });
+    game.session.autopilot.decideUnderSec = 1;
+    flyDownFinal(game, run, -300, 2.6);
   },
   // The hangar before a sortie: the content tiles, the sortie list, the aircraft and its refits.
   hangar: (game) => {
@@ -59,13 +64,13 @@ export function runShotScene(game, name) {
   return true;
 }
 
-function flyDownFinal(game, run, untilPastThresholdM, holdOnDecision = false) {
+function flyDownFinal(game, run, untilPastThresholdM, holdUnderSec = 0) {
   const field = run.landingField;
   for (let guard = 0; guard < 600 && !run.over; guard++) {
     const rel = runwayRelative(field, run.flight.pos.x, run.flight.pos.z);
     if (rel.pastThresholdM >= untilPastThresholdM) break;
-    // Hold the moment the sortie asks its question, a second after the panel opens.
-    if (holdOnDecision && run.desk.open && run.desk.open.kind === 'land-or-go-around' && run.desk.open.secondsLeft < 13) break;
+    // Hold while the sortie's question is still open, with holdUnderSec left to answer it.
+    if (holdUnderSec > 0 && run.desk.open && run.desk.open.kind === 'land-or-go-around' && run.desk.open.secondsLeft < holdUnderSec) break;
     simulateSession(game.session, 0.25);
   }
   game.session.paused = true;

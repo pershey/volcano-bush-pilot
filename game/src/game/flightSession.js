@@ -118,7 +118,9 @@ export function showSessionParked(session, dt, timeSec, closeUp) {
   session.orbitRad += dt * (closeUp ? 0.1 : 0.16);
   const length = run.spec.lengthM;
   const centre = { x: run.flight.pos.x, y: run.flight.pos.y, z: run.flight.pos.z };
-  orbitCamera(view.camera, centre, closeUp ? length * 2.5 : length * 3.4, closeUp ? length * 0.55 : length * 1.1, session.orbitRad, length * 0.08);
+  // Close and low in the hangar and the briefing; a little farther back for the debrief, and low
+  // enough there that the strip, the island and the sky stand behind the aircraft.
+  orbitCamera(view.camera, centre, closeUp ? length * 2.3 : length * 2.9, closeUp ? length * 0.5 : length * 0.3, session.orbitRad, length * 0.08);
   const floor = world.groundAt(view.camera.position.x, view.camera.position.z).heightM + 2.5;
   if (view.camera.position.y < floor) view.camera.position.y = floor;
   animateWorld(world, run.clock, view.camera, timeSec);

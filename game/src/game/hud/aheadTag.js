@@ -34,7 +34,11 @@ export function buildAheadTag(parent, stage) {
       x = tagged.offNoseDeg > 0 ? OPEN_AREA.right : OPEN_AREA.left;
       y = OPEN_AREA.top + 40;
     }
-    tag.style.left = `${Math.round(Math.max(OPEN_AREA.left, Math.min(OPEN_AREA.right, x)))}px`;
+    // The tag is centred on its point: keep its whole width inside the open picture, clear of the side panels.
+    const half = tag.offsetWidth / 2;
+    const left = Math.min(OPEN_AREA.left - 12 + half, stage.width / 2);
+    const right = Math.max(OPEN_AREA.right + 12 - half, stage.width / 2);
+    tag.style.left = `${Math.round(Math.max(left, Math.min(right, x)))}px`;
     tag.style.top = `${Math.round(Math.max(OPEN_AREA.top, Math.min(OPEN_AREA.bottom, y)))}px`;
   };
 }
