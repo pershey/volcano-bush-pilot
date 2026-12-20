@@ -46,7 +46,13 @@ export function planFuel(plan, flight, route, dt) {
   plan.marginL = fuelL - plan.neededL;
   plan.state = fuelL <= 0.01 ? 'DRY' : plan.marginL < 0 ? 'SHORT' : plan.marginL < plan.reserveL ? 'RESERVE' : plan.marginL < plan.reserveL * 2 ? 'BINGO' : 'OK';
   plan.verdict = fuelVerdict(plan);
-  plan.line = `${Math.round(fuelL)} L \u2212 ${Math.round(plan.neededL)} L TO ${route.stripName} = ${Math.round(plan.marginL)} L`;
+  // Under ten litres the sum is shown to a tenth, so a short hop to the strip never reads as "0 L".
+  // The margin shown is the difference of the two figures shown, so the line always adds up as read.
+  const fine = plan.neededL < 10;
+  const litres = (value) => (fine ? value.toFixed(1) : String(Math.round(value)));
+  const shownFuel = Number(litres(fuelL));
+  const shownNeeded = Number(litres(plan.neededL));
+  plan.line = `${litres(shownFuel)} L \u2212 ${litres(shownNeeded)} L TO ${route.stripName} = ${litres(shownFuel - shownNeeded)} L`;
   callOnce(plan, 'bingo', plan.state === 'BINGO' || plan.state === 'RESERVE' || plan.state === 'SHORT', 'fuel-bingo');
   callOnce(plan, 'reserve', plan.state === 'RESERVE' || plan.state === 'SHORT', 'fuel-reserve');
   callOnce(plan, 'out', plan.state === 'DRY', 'fuel-out');

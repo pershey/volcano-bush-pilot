@@ -1,6 +1,6 @@
-// The two views a flight game is flown from. The chase view sits behind the tail, above it and a
-// little to the right, with the whole aircraft in frame low in the picture, so the runway or the next
-// ring is seen past its nose and never behind it;
+// The two views a flight game is flown from. The chase view sits straight behind the tail and above
+// it, with the whole aircraft in frame low in the picture, so the runway or the next ring is seen
+// over its nose and never behind it;
 // the cockpit view sits at the pilot's eye behind the cowl with the instrument panel under the glass.
 // Each view only says where the camera would like to be: the rig in 3-feel-and-polish decides how it
 // gets there. Imports the vendored library only.
@@ -12,13 +12,14 @@ export const VIEWS = [
 ];
 
 // Where the chase camera sits, in aircraft lengths from the airframe.
-// lookUp lifts the aim point so the horizon sits just above mid-frame and the sky is in the picture.
-export const CHASE_SEAT = { back: 2.45, right: 0.62, up: 0.5, lookUp: 1.0 };
+// It is high enough that the airframe sits below the runway or ring it is flying at, and lookUp sets
+// the aim point so the horizon stays just above mid-frame with the sky in the picture.
+export const CHASE_SEAT = { back: 2.4, right: 0, up: 0.66, lookUp: 0.42 };
 
 /**
- * The chase view: behind the tail and over the right wing root, a little above, looking past the nose.
- * Standing off to one side keeps the airframe from covering the runway or the ring it is flying at,
- * and shows the top of the wing so bank reads at a glance.
+ * The chase view: straight behind the tail and above it, looking past the nose along the flight path.
+ * The height keeps the airframe under the runway or the ring it is flying at, never over it, and
+ * shows the top of the wing so bank reads at a glance.
  */
 export function chaseViewPose(flight, pose = newPose()) {
   const length = flight.spec.lengthM;

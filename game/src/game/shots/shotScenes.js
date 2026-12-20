@@ -21,7 +21,7 @@ export const SHOT_SCENES = {
   },
   // Sortie 1 at its last stage, from the pilot's seat: a clean dawn approach in the Packmule.
   cockpit: (game) => {
-    const run = game.actions.fly('first-light-mail', { fromStage: 2, finalM: 2800, autopilot: true, view: 'cockpit', carry: { fuelL: 74, clockSec: 200, flownSec: 200, cargoKg: 0 } });
+    const run = game.actions.fly('first-light-mail', { fromStage: 2, finalM: 2800, autopilot: true, view: 'cockpit', carry: { fuelL: 22, clockSec: 270, flownSec: 270, cargoKg: 0 } });
     flyDownFinal(game, run, -620);
   },
   // The hangar before a sortie: the content tiles, the sortie list, the aircraft and its refits.
@@ -31,7 +31,7 @@ export const SHOT_SCENES = {
   },
   // The debrief: the autopilot flies the last stage of sortie 1 to a stop, and the game reads the landing back.
   debrief: (game) => {
-    const run = game.actions.fly('first-light-mail', { fromStage: 2, finalM: 2400, autopilot: true, carry: { fuelL: 74, clockSec: 200, flownSec: 200, cargoKg: 0 } });
+    const run = game.actions.fly('first-light-mail', { fromStage: 2, finalM: 2400, autopilot: true, carry: { fuelL: 22, clockSec: 270, flownSec: 270, cargoKg: 0 } });
     simulateSession(game.session, 240);
     if (!run.over) run.pilot.brake = true;
     game.session.orbitRad = 2.5;

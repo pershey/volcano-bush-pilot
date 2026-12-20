@@ -43,7 +43,7 @@ export default {
     const left = field ? run.tools.closesInSec(field.id) : 0;
     const after = Math.max(0, left - LAP_SEC);
     return [
-      { label: 'LAND', consequence: `Commit at ${kt} kt, sinking ${sink} fpm.` },
+      { label: 'LAND', consequence: `Commit at ${kt} kt, sinking ${sink} fpm: ${sinkWord(run, sink)}.` },
       {
         label: 'GO AROUND',
         consequence: `One lap: about ${lapL} L and ${LAP_SEC} s. Strip clock ${run.tools.formatClock(left)} -> ${run.tools.formatClock(after)}.`,
@@ -73,6 +73,13 @@ export default {
     return sink > limit && left > LAP_SEC + 30 ? 1 : 0;
   },
 };
+
+/** How the sink rate now sits against the stage's touchdown limit, in a few words. */
+function sinkWord(run, sink) {
+  const stage = activeStage(run);
+  const limit = (stage && stage.state && stage.state.maxSinkFpm) || 600;
+  return sink > limit ? `over the ${limit} fpm limit` : `inside the ${limit} fpm limit`;
+}
 
 function memoOf(params) {
   params.memo = params.memo ?? {};

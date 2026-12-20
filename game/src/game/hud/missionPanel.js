@@ -7,7 +7,7 @@ import { el, setText, setClass, panel, rows } from './dom.js';
 const MARK = { done: '\u2713', active: '\u25b6', todo: '\u00b7' };
 
 /** Build the panel; returns update(run). */
-export function buildMissionPanel(parent, sortieCount) {
+export function buildMissionPanel(parent, sortieCount, goalKindCount) {
   const { board, head } = panel(parent, 'hud-mission', 'MISSION');
   const sortie = el('div', 'hud-mission-sortie', '', board);
   const stageList = el('div', '', null, board);
@@ -40,7 +40,7 @@ export function buildMissionPanel(parent, sortieCount) {
       setText(checks[index].root, `${line.done ? '\u2611' : '\u2610'} ${line.text}`);
     });
     const stageNumber = Math.min(run.mission.stageIndex + 1, stages.length);
-    setText(foot, `STAGE ${stageNumber} OF ${stages.length} \u00b7 ${goalKindsIn(stages)} GOAL KINDS \u00b7 ${Math.round(run.payKr)} KR`);
+    setText(foot, `STAGE ${stageNumber} OF ${stages.length} \u00b7 ${goalKindsIn(stages)} OF ${goalKindCount} GOAL KINDS \u00b7 ${Math.round(run.payKr)} KR`);
   };
 }
 

@@ -40,7 +40,7 @@ export function buildFlightHud(root, game, world) {
 
   const left = el('div', 'hud-left', null, root);
   const right = el('div', 'hud-right', null, root);
-  const updateMission = buildMissionPanel(left, game.content.SORTIES.length);
+  const updateMission = buildMissionPanel(left, game.content.SORTIES.length, game.content.GOALS.length);
   const updateAshClock = buildAshClockPanel(left);
   const mapPanel = panel(left, 'hud-map', `${world.island.name.toUpperCase()} \u00b7 ISLAND MAP`);
   const mapCanvas = el('canvas', '', null, mapPanel.board);

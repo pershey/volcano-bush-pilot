@@ -107,7 +107,7 @@ export function effectWords(effect) {
 export function handlingSummary(flight) {
   const mods = flight.mods;
   const words = [];
-  if (mods.powerMul < 0.995) words.push(`POWER ${Math.round(mods.powerMul * 100)}%`);
+  if (mods.powerMul < 0.995) words.push(`FULL POWER NOW ${Math.round(mods.powerMul * 100)}%`);
   if (Math.abs(mods.rollBias) > 0.01) words.push(mods.rollBias > 0 ? 'PULLS RIGHT' : 'PULLS LEFT');
   if (mods.pitchAuthMul < 0.995) words.push(`PITCH ${Math.round(mods.pitchAuthMul * 100)}%`);
   if (mods.rollAuthMul < 0.995) words.push(`ROLL ${Math.round(mods.rollAuthMul * 100)}%`);
