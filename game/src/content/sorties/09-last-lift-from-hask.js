@@ -1,4 +1,4 @@
-// Sortie 9: Last Lift from Hask. Embers are on the ridge and the hamlet's last four families are at the
+// Sortie 9: Last Lift from Hask. The Black Anvil stands over the ridge and the hamlet's last four families are at the
 // gravel strip. Climb the Bulkhead over Hask Ridge, load them, run the Greywater under the ash shelf and
 // put a heavy, tired freighter on Sallow 30 with the reserve already showing.
 export default {

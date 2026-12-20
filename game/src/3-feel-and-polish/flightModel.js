@@ -100,7 +100,6 @@ export function stepFlight(flight, stick, env, dt) {
   // Rotation: the stick asks for a rate, the air decides how much of it the aircraft gets.
   const qRatio = qbar / aero.qCruise;
   const bite = qRatio / (0.32 + 0.68 * qRatio);
-  const k = spec.cruiseKt * KT;
   const trimQ = 0.5 * rho * Math.max(flight.trimKt * KT, 0.6 * spec.stallKt * KT) ** 2;
   const alphaTrim = Math.min(aero.alpha0 + ((massKg * GRAVITY) / (trimQ * spec.wingAreaM2) - flapLift) / aero.clAlpha, alphaStall - 0.035);
   const toRad = Math.PI / 180;
@@ -160,7 +159,6 @@ export function stepFlight(flight, stick, env, dt) {
   refreshReadout(flight, AIR, alpha, beta, gLoad, ground.heightM);
   flight.read.surface = ground.surface ?? ground.biome;
   flight.read.runwayId = ground.runwayId ?? null;
-  void k;
   return events;
 }
 

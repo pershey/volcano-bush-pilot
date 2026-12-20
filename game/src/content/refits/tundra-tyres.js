@@ -1,8 +1,8 @@
-// Refit: balloon tyres. Fat low-pressure tyres and longer oleos for basalt, sand and ruts.
+// Refit: tundra tyres. Fat low-pressure tyres and longer oleos for basalt, sand and ruts.
 // modify lists the changes it makes to an aircraft's specs when fitted in its slot.
 export default {
   id: 'tundra-tyres',
-  name: 'Balloon tyres',
+  name: 'Tundra tyres',
   slot: 'gear',
   costKr: 300,
   unlockSortie: 3,

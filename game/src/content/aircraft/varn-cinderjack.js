@@ -4,7 +4,7 @@ export default {
   id: 'varn-cinderjack',
   name: 'Varn VC-3 Cinderjack',
   role: 'Armoured ash sampler',
-  unlockSortie: 8,
+  unlockSortie: 7,
   blurb: 'Plated belly, sealed cowl and a sample scoop under the wing. The observatory says it is safe in the plume. The observatory stays on the ground.',
   specs: {
     emptyKg: 1180,

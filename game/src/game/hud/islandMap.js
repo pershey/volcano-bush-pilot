@@ -164,7 +164,7 @@ function paintGround(g, world, view, dpr, cssW, cssH) {
 }
 
 // Place names in small capitals beside a dot, most important first; a label that would collide is moved
-// to another side, and a minor one with nowhere to go is left off.
+// to another side, and a minor one without open chart around it is left off, so the map never crowds.
 function letterPlaces(g, map, places) {
   const taken = [];
   const items = [];
@@ -189,7 +189,9 @@ function letterPlaces(g, map, places) {
       [px - w / 2, py - 7 - size],
       [px - w / 2, py + 6],
     ];
-    const spot = options.map(([x, y]) => ({ x, y, w, h: size })).find((box) => box.x >= 2 && box.x + box.w <= map.cssW - 2 && box.y >= 2 && box.y + box.h <= map.cssH - 2 && !taken.some((t) => overlaps(t, box)));
+    // The less a name matters, the more clear chart it must find around itself before it is lettered.
+    const gap = item.rank <= 1.5 ? 3 : item.rank <= 2 ? 9 : 16;
+    const spot = options.map(([x, y]) => ({ x, y, w, h: size })).find((box) => box.x >= 2 && box.x + box.w <= map.cssW - 2 && box.y >= 2 && box.y + box.h <= map.cssH - 2 && !taken.some((t) => overlaps(t, box, gap)));
     if (!spot) continue;
     taken.push(spot);
     if (!item.field) {
@@ -208,8 +210,8 @@ function letterPlaces(g, map, places) {
   }
 }
 
-function overlaps(a, b) {
-  return a.x < b.x + b.w + 3 && b.x < a.x + a.w + 3 && a.y < b.y + b.h + 2 && b.y < a.y + a.h + 2;
+function overlaps(a, b, gap = 3) {
+  return a.x < b.x + b.w + gap && b.x < a.x + a.w + gap && a.y < b.y + b.h + gap * 0.6 && b.y < a.y + a.h + gap * 0.6;
 }
 
 function stripClosed(run, field) {
