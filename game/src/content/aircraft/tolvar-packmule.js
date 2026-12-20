@@ -1,0 +1,37 @@
+// Aircraft: Tolvar T-4 Packmule, the high-wing strut-braced hauler every relief pilot starts in.
+// specs feed the flight model; build tells the airframe builder which parts to bolt on.
+export default {
+  id: 'tolvar-packmule',
+  name: 'Tolvar T-4 Packmule',
+  role: 'Utility hauler',
+  unlockSortie: 1,
+  blurb: 'Slow, honest and hard to break. Carries a village\'s mail or two stretchers out of any strip on the island.',
+  specs: {
+    emptyKg: 780,
+    payloadKg: 420,
+    maxFuelL: 150,
+    wingAreaM2: 17.2,
+    spanM: 11.4,
+    lengthM: 8.1,
+    powerKw: 172,
+    stallKt: 44,
+    cruiseKt: 105,
+    vneKt: 158,
+    rollRateDps: 62,
+    pitchRateDps: 34,
+    yawRateDps: 24,
+    burnLphCruise: 52,
+    gearStrengthFpm: 720,
+  },
+  build: {
+    wing: 'high',
+    struts: true,
+    gear: 'taildragger',
+    engines: 1,
+    propBlades: 2,
+    tail: 'conventional',
+    registration: 'KA-TPM',
+    colors: { body: '#e8dcc0', trim: '#c2452d', wing: '#e8dcc0', cowl: '#2f3a40' },
+  },
+  quirks: ['Ailerons go heavy above 120 kt', 'Floats in ground effect if you carry more than 60 kt over the fence'],
+};

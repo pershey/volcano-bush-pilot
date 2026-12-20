@@ -1,0 +1,37 @@
+// Aircraft: Kessa K-2 Sprite, a parasol-wing scout light enough to land on a goat track.
+// specs feed the flight model; build tells the airframe builder which parts to bolt on.
+export default {
+  id: 'kessa-sprite',
+  name: 'Kessa K-2 Sprite',
+  role: 'Light scout',
+  unlockSortie: 2,
+  blurb: 'Two seats, a small engine and a wing you can see over. Survey crews love it; cargo masters pretend it does not exist.',
+  specs: {
+    emptyKg: 540,
+    payloadKg: 170,
+    maxFuelL: 100,
+    wingAreaM2: 13.4,
+    spanM: 9.3,
+    lengthM: 6.8,
+    powerKw: 118,
+    stallKt: 38,
+    cruiseKt: 94,
+    vneKt: 145,
+    rollRateDps: 90,
+    pitchRateDps: 40,
+    yawRateDps: 29,
+    burnLphCruise: 38,
+    gearStrengthFpm: 620,
+  },
+  build: {
+    wing: 'parasol',
+    struts: true,
+    gear: 'taildragger',
+    engines: 1,
+    propBlades: 2,
+    tail: 'conventional',
+    registration: 'KA-KSP',
+    colors: { body: '#d9c34a', trim: '#2b4c6f', wing: '#f1e6b8', cowl: '#5a5a52' },
+  },
+  quirks: ['Gusts push it around like a kite', 'Slows down the moment you pull; climbs like a lift, not a rocket'],
+};

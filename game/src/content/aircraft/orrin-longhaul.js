@@ -1,0 +1,37 @@
+// Aircraft: Orrin OL-6 Longhaul, a low-wing twin with tanks enough to circle the island twice.
+// specs feed the flight model; build tells the airframe builder which parts to bolt on.
+export default {
+  id: 'orrin-longhaul',
+  name: 'Orrin OL-6 Longhaul',
+  role: 'Long-range twin',
+  unlockSortie: 4,
+  blurb: 'Two engines, big tanks and a cabin that seats six. It wants long runways and gets short ones.',
+  specs: {
+    emptyKg: 1340,
+    payloadKg: 560,
+    maxFuelL: 480,
+    wingAreaM2: 23.8,
+    spanM: 15.2,
+    lengthM: 10.4,
+    powerKw: 330,
+    stallKt: 54,
+    cruiseKt: 138,
+    vneKt: 200,
+    rollRateDps: 48,
+    pitchRateDps: 28,
+    yawRateDps: 20,
+    burnLphCruise: 92,
+    gearStrengthFpm: 760,
+  },
+  build: {
+    wing: 'low',
+    struts: false,
+    gear: 'tricycle',
+    engines: 2,
+    propBlades: 3,
+    tail: 'twin',
+    registration: 'KA-OLH',
+    colors: { body: '#f2f2ee', trim: '#1f6f78', wing: '#c9ccc8', cowl: '#1f6f78' },
+  },
+  quirks: ['Lose an engine and it swings hard toward the dead side', 'Sinks fast with the power off; carry a little throttle to the flare'],
+};

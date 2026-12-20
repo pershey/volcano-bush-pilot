@@ -1,0 +1,114 @@
+// The flight HUD, assembled. One call builds every panel on the 1280 x 800 stage and one call a frame
+// refreshes them all from the run: the rule, the mission, the ash clock, the island map, altitude speed
+// and heading, the AHEAD tag, fuel, damage, the decision, the two disciplines, the lit instrument row,
+// the corner boards, the control strip and the content band. The instruments are flown first and the
+// numbers on the HUD are read off them, so a needle and its number always agree.
+import { buildAltitudeSpeedHeadingHud } from '../../1-complete-flight-game/altitudeSpeedHeadingHud.js';
+import { createLitInstrumentPanel, drawLitInstrumentPanel } from '../../1-complete-flight-game/litInstrumentPanel.js';
+import { createFlownInstruments, flyInstruments } from '../../4-look-and-originality/instrumentsFlownNotDrawn.js';
+import { ASH_RULE, ASH_WIN, ASH_LOSE } from '../../2-fun-and-depth/ashPlumeClock.js';
+import { viewName } from '../../1-complete-flight-game/chaseAndCockpitView.js';
+import { createIslandMap, drawIslandMap } from './islandMap.js';
+import { buildMissionPanel } from './missionPanel.js';
+import { buildAshClockPanel } from './ashClockPanel.js';
+import { buildFuelPanel } from './fuelPanel.js';
+import { buildDamagePanel } from './damagePanel.js';
+import { buildDecisionPanel } from './decisionPanel.js';
+import { buildDisciplinePanel } from './disciplinePanel.js';
+import { buildAheadTag } from './aheadTag.js';
+import { buildRadioBoard, buildFeelBoard } from './cornerBoards.js';
+import { keyGuideWithView } from '../flight/pilotInput.js';
+import { countBandText } from '../contentCounts.js';
+import { el, setText, panel } from './dom.js';
+
+const STAGE = { width: 1280, height: 800 };
+
+/** Build the whole HUD under a root element. Returns { update(run, camera, view, gate), setPaused }. */
+export function buildFlightHud(root, game, world) {
+  const veil = el('div', 'hud-ash-veil', null, root);
+  const rule = el('div', 'hud-rule', null, root);
+  el('div', 'hud-rule-name', game.name, rule);
+  const ruleLines = el('div', 'hud-rule-lines', null, rule);
+  el('div', 'hud-rule-text', ASH_RULE, ruleLines);
+  const ends = el('div', 'hud-rule-ends', null, ruleLines);
+  const win = el('div', '', null, ends);
+  el('b', '', 'WIN ', win);
+  win.append(ASH_WIN.replace('WIN: ', ''));
+  const lose = el('div', '', null, ends);
+  el('b', 'lose', 'LOSE ', lose);
+  lose.append(ASH_LOSE.replace('LOSE: ', ''));
+
+  const left = el('div', 'hud-left', null, root);
+  const right = el('div', 'hud-right', null, root);
+  const updateMission = buildMissionPanel(left, game.content.SORTIES.length);
+  const updateAshClock = buildAshClockPanel(left);
+  const mapPanel = panel(left, 'hud-map', `${world.island.name.toUpperCase()} \u00b7 ISLAND MAP`);
+  const mapCanvas = el('canvas', '', null, mapPanel.board);
+  const updateFuel = buildFuelPanel(right);
+  const updateDamage = buildDamagePanel(right);
+  const updateDecision = buildDecisionPanel(right, game.content.decisionsByKind);
+  const updateDiscipline = buildDisciplinePanel(right);
+
+  const readouts = buildAltitudeSpeedHeadingHud(el('div', 'hud-asr', null, root));
+  const updateAhead = buildAheadTag(root, STAGE);
+  const instrumentHolder = el('div', 'hud-instruments', null, root);
+  const instrumentCanvas = el('canvas', '', null, instrumentHolder);
+  const instruments = createLitInstrumentPanel(instrumentCanvas);
+  const updateRadio = buildRadioBoard(root);
+  const updateFeel = buildFeelBoard(root);
+
+  const strip = el('div', 'hud-strip', null, root);
+  const stripItems = keyGuideWithView('').map((entry) => {
+    const item = el('span', '', null, strip);
+    el('span', 'key', entry.keys, item);
+    return el('span', entry.does.startsWith('VIEW') ? 'view' : '', entry.does, item);
+  });
+  el('div', 'hud-band', countBandText(game.counts), root);
+  const paused = el('div', 'panel hud-pause', 'PAUSED \u00b7 P TO RESUME', root);
+  paused.hidden = true;
+
+  let map = null;
+  let flown = null;
+  let flownFor = null;
+
+  return {
+    setPaused(on) {
+      paused.hidden = !on;
+    },
+    update(run, camera, view, gate, dt, timeSec) {
+      if (!map) map = createIslandMap(mapCanvas, world, game.content.PLACES);
+      if (flownFor !== run) {
+        flown = createFlownInstruments(run.spec);
+        flownFor = run;
+      }
+      const readings = flyInstruments(flown, run.flight, {
+        fuelL: run.flight.fuelL,
+        maxFuelL: run.spec.maxFuelL,
+        reserveL: run.fuel.reserveL,
+        targetBearingDeg: run.target ? run.tools.bearingDeg(run.target) : null,
+        vibration: run.flight.mods.vibration,
+        asiErrorKt: run.flight.mods.asiErrorKt,
+        ashInside: run.ash.inside,
+      }, dt);
+      run.readings = readings;
+      readouts.update(readings);
+      drawLitInstrumentPanel(instruments, readings, timeSec);
+      updateMission(run);
+      updateAshClock(run);
+      drawIslandMap(map, run, run.target);
+      updateFuel(run);
+      updateDamage(run);
+      updateDecision(run);
+      updateDiscipline(run);
+      updateAhead(run, camera, gate);
+      updateRadio(run, readings);
+      updateFeel(run, viewName(view));
+      keyGuideWithView(viewName(view)).forEach((entry, index) => setText(stripItems[index], entry.does));
+      const ashVeil = Math.min(0.9, run.ash.density * 0.8 + (1 - run.flight.mods.visibility) * 0.5);
+      if (Math.abs((veil.__opacity ?? 0) - ashVeil) > 0.01) {
+        veil.__opacity = ashVeil;
+        veil.style.opacity = ashVeil.toFixed(2);
+      }
+    },
+  };
+}

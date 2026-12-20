@@ -1,0 +1,37 @@
+// Aircraft: Hask HB-9 Bulkhead, a slab-sided twin freighter with a T-tail and a ramp at the back.
+// specs feed the flight model; build tells the airframe builder which parts to bolt on.
+export default {
+  id: 'hask-bulkhead',
+  name: 'Hask HB-9 Bulkhead',
+  role: 'Heavy freighter',
+  unlockSortie: 6,
+  blurb: 'Carries a tonne of anything and complains about all of it. Turns like a ferry and stops like one too.',
+  specs: {
+    emptyKg: 2060,
+    payloadKg: 1150,
+    maxFuelL: 420,
+    wingAreaM2: 33.5,
+    spanM: 17.6,
+    lengthM: 12.8,
+    powerKw: 540,
+    stallKt: 60,
+    cruiseKt: 116,
+    vneKt: 168,
+    rollRateDps: 36,
+    pitchRateDps: 23,
+    yawRateDps: 17,
+    burnLphCruise: 146,
+    gearStrengthFpm: 890,
+  },
+  build: {
+    wing: 'high',
+    struts: false,
+    gear: 'tricycle',
+    engines: 2,
+    propBlades: 3,
+    tail: 't-tail',
+    registration: 'KA-HBK',
+    colors: { body: '#6b7552', trim: '#d8b23a', wing: '#5e6749', cowl: '#2a2d26' },
+  },
+  quirks: ['Plan every turn a kilometre early', 'Heavy nose on landing; hold it off or the nosewheel takes the blame'],
+};

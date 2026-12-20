@@ -1,0 +1,151 @@
+/* Screens before the flight: title, hangar and briefing.
+   Dark translucent boards with cream text and amber headings, hugging the edges so the island
+   behind stays visible in the middle. Uses the palette.css variables and the panels.css classes
+   (.panel, .panel-title, .label, .big, .key, .good, .warn, .bad); every class here starts with scr-. */
+
+.scr-root {
+  position: absolute;
+  inset: 0;
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 1.3;
+  user-select: none;
+}
+
+.scr-root .panel { position: absolute; box-sizing: border-box; }
+.scr-root h1, .scr-root h2, .scr-root p, .scr-root ul, .scr-root ol { margin: 0; padding: 0; }
+.scr-root ul, .scr-root ol { list-style: none; }
+
+/* Count tiles (title and hangar) */
+.scr-counts { display: flex; gap: 8px; }
+.scr-count {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 4px 8px 6px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  text-align: center;
+}
+.scr-count-n { font-family: var(--font-num); font-size: 58px; line-height: 1; color: var(--ink); }
+.scr-count-label { margin-top: 4px; font-size: 15px; letter-spacing: 0.08em; color: var(--amber); white-space: nowrap; }
+
+/* Shared footer line */
+.scr-foot {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 6px 12px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 15px;
+  letter-spacing: 0.06em;
+}
+.scr-foot-item { display: flex; align-items: center; gap: 8px; }
+.scr-foot-krona { margin-left: auto; font-family: var(--font-num); font-size: 20px; color: var(--amber); }
+
+/* Title */
+.scr-title-head { left: 24px; top: 24px; width: 640px; padding: 18px 22px; }
+.scr-title-name { font-size: 56px; letter-spacing: 0.06em; white-space: nowrap; line-height: 1.05; color: var(--amber); font-weight: 700; }
+.scr-title-rule { margin-top: 10px; font-size: 20px; color: var(--ink); }
+.scr-title-terms { margin-top: 12px; display: grid; gap: 6px; }
+.scr-term { display: flex; gap: 12px; align-items: baseline; }
+.scr-term-tag { flex: 0 0 52px; font-weight: 700; letter-spacing: 0.1em; font-size: 16px; }
+.scr-term-text { font-size: 16px; color: var(--ink); }
+.scr-title-keys { right: 24px; top: 24px; width: 290px; padding: 14px 18px; }
+.scr-keylist { margin-top: 8px; display: grid; gap: 5px; }
+.scr-keyrow { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.scr-keycaps { display: flex; gap: 4px; }
+.scr-keyaction { color: var(--dim); font-size: 15px; letter-spacing: 0.05em; text-transform: uppercase; }
+.scr-title-foot { position: absolute; left: 24px; right: 24px; bottom: 20px; display: grid; gap: 12px; }
+.scr-go {
+  justify-self: center;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 26px;
+  background: var(--panel-solid);
+  color: var(--amber);
+  border: 1px solid var(--amber);
+  border-radius: 6px;
+  font: inherit;
+  font-size: 22px;
+  letter-spacing: 0.14em;
+  cursor: pointer;
+}
+
+/* Hangar */
+.scr-counts-hangar { position: absolute; left: 20px; right: 20px; top: 14px; }
+.scr-board { left: 20px; top: 116px; bottom: 58px; width: 470px; padding: 8px 12px; display: flex; flex-direction: column; }
+.scr-sortie-list { margin-top: 4px; overflow-y: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; line-height: 1.25; }
+.scr-sortie { min-width: 0; padding: 3px 8px; border-radius: 4px; border: 1px solid transparent; cursor: pointer; }
+.scr-sortie.is-selected { background: rgba(255, 194, 71, 0.14); border-color: var(--amber); }
+.scr-sortie.is-locked { opacity: 0.5; }
+.scr-sortie-top { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+.scr-sortie-no { font-family: var(--font-num); color: var(--amber); font-size: 16px; }
+.scr-sortie-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 16px; }
+.scr-sortie-pay { font-family: var(--font-num); font-size: 14px; color: var(--dim); }
+.scr-sortie-state { font-size: 13px; letter-spacing: 0.06em; color: var(--dim); }
+.scr-sortie-sub { padding-left: 28px; font-size: 13px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-transform: capitalize; }
+
+.scr-side { right: 20px; top: 116px; bottom: 58px; width: 500px; padding: 8px 14px; display: flex; flex-direction: column; gap: 6px; }
+.scr-craft-name { font-size: 20px; color: var(--ink); font-weight: 700; }
+.scr-craft-role { margin-bottom: 4px; }
+.scr-bars { display: grid; gap: 1px; }
+.scr-bar { display: grid; grid-template-columns: 74px 1fr 76px; align-items: center; gap: 8px; }
+.scr-bar-label { font-size: 13px; letter-spacing: 0.08em; color: var(--dim); }
+.scr-bar-track { height: 9px; background: rgba(244, 234, 210, 0.1); border-radius: 5px; overflow: hidden; }
+.scr-bar-fill { height: 100%; background: var(--teal); border-radius: 5px; }
+.scr-bar-value { font-family: var(--font-num); font-size: 14px; text-align: right; }
+.scr-quirks { margin-top: 2px; line-height: 1.2; font-size: 13px; color: var(--dim); }
+.scr-quirks li::before { content: '\2022  '; color: var(--amber); }
+.scr-refits { display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+.scr-refits-head { display: flex; justify-content: space-between; align-items: baseline; }
+.scr-krona { font-family: var(--font-num); font-size: 18px; color: var(--amber); }
+.scr-refit-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3px; overflow-y: auto; line-height: 1.2; }
+.scr-refit { padding: 3px 6px; border: 1px solid var(--line); border-radius: 4px; cursor: pointer; min-width: 0; }
+.scr-refit.is-owned { border-color: rgba(111, 214, 208, 0.5); }
+.scr-refit.is-fitted { border-color: var(--green); background: rgba(143, 227, 160, 0.1); }
+.scr-refit-top { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.scr-refit-name { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; font-size: 14px; }
+.scr-refit-state { font-size: 12px; letter-spacing: 0.05em; font-family: var(--font-num); color: var(--teal); }
+.scr-refit-mods { font-size: 12px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.scr-refit-more { font-size: 13px; color: var(--dim); letter-spacing: 0.05em; }
+.scr-root .good { color: var(--green); }
+.scr-root .warn { color: var(--amber); }
+.scr-root .bad { color: var(--red); }
+.scr-notice { font-size: 14px; color: var(--amber); letter-spacing: 0.06em; }
+
+/* Briefing */
+.scr-job { left: 24px; top: 24px; max-height: calc(100% - 86px); width: 600px; padding: 16px 20px; display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
+.scr-job-head { display: flex; align-items: baseline; gap: 14px; }
+.scr-job-no { font-family: var(--font-num); color: var(--amber); font-size: 16px; letter-spacing: 0.1em; }
+.scr-job-title { font-size: 32px; font-weight: 700; }
+.scr-job-brief { font-size: 17px; color: var(--ink); margin-bottom: 4px; }
+.scr-stages { display: grid; gap: 6px; }
+.scr-stage { padding: 6px 10px; border-left: 3px solid var(--amber); background: rgba(244, 234, 210, 0.05); border-radius: 0 4px 4px 0; }
+.scr-stage-top { display: flex; align-items: baseline; gap: 10px; }
+.scr-stage-no { font-family: var(--font-num); color: var(--amber); font-size: 20px; }
+.scr-stage-title { flex: 1 1 auto; font-size: 17px; }
+.scr-stage-goal { font-size: 13px; letter-spacing: 0.08em; color: var(--teal); }
+.scr-stage-line { padding-left: 24px; font-size: 14px; color: var(--dim); }
+.scr-calls { display: grid; gap: 4px; }
+.scr-call { display: flex; flex-direction: column; }
+.scr-call-title { font-size: 16px; }
+.scr-call-title::before { content: '\25B8  '; color: var(--amber); }
+.scr-call-note { padding-left: 16px; font-size: 14px; color: var(--dim); }
+
+.scr-kit { right: 24px; top: 24px; max-height: calc(100% - 86px); width: 380px; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; }
+.scr-kit-craft { font-size: 22px; font-weight: 700; }
+.scr-kit-refits { font-size: 14px; color: var(--dim); margin-bottom: 4px; }
+.scr-fact { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.scr-fact-label { font-size: 14px; }
+.scr-fact-value { font-family: var(--font-num); font-size: 16px; text-align: right; }
+.scr-closes { margin-top: 8px; padding: 10px 12px; border: 1px solid var(--red); border-radius: 6px; text-align: center; }
+.scr-closes-n { font-family: var(--font-num); font-size: 56px; line-height: 1; color: var(--red); }

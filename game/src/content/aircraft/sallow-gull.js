@@ -1,0 +1,37 @@
+// Aircraft: Sallow Works SG-1 Gull, a slick low-wing courier with a T-tail and very little patience.
+// specs feed the flight model; build tells the airframe builder which parts to bolt on.
+export default {
+  id: 'sallow-gull',
+  name: 'Sallow SG-1 Gull',
+  role: 'Fast courier',
+  unlockSortie: 10,
+  blurb: 'The quickest thing on the island. Medicine arrives warm; the pilot arrives hot and a little behind the aircraft.',
+  specs: {
+    emptyKg: 890,
+    payloadKg: 220,
+    maxFuelL: 200,
+    wingAreaM2: 14.0,
+    spanM: 10.2,
+    lengthM: 8.4,
+    powerKw: 260,
+    stallKt: 61,
+    cruiseKt: 158,
+    vneKt: 228,
+    rollRateDps: 84,
+    pitchRateDps: 38,
+    yawRateDps: 22,
+    burnLphCruise: 70,
+    gearStrengthFpm: 580,
+  },
+  build: {
+    wing: 'low',
+    struts: false,
+    gear: 'tricycle',
+    engines: 1,
+    propBlades: 3,
+    tail: 't-tail',
+    registration: 'KA-SGL',
+    colors: { body: '#ffffff', trim: '#b3202e', wing: '#e9ecef', cowl: '#b3202e' },
+  },
+  quirks: ['Will not slow down; start the descent twice as far out', 'Stalls with little warning and drops a wing when it does'],
+};

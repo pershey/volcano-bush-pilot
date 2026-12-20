@@ -1,0 +1,150 @@
+# Kalderra Airlift: how the game is put together
+
+One rule runs the whole game: **the ash spreads every minute; fly the sortie and land before your strip
+closes.** Everything below exists to make that rule a flight game with decisions in it.
+
+## Load order (what a reader of the source sees first)
+
+`game/index.html` loads `game/src/main.js`. `main.js` imports, in this order, one file per phrase of what
+a flight game has to be, and then the assembly:
+
+1. `1-complete-flight-game/`: `chaseAndCockpitView`, `recognisableTerrain`, `litInstrumentPanel`,
+   `runwayAndTargetRings`, `altitudeSpeedHeadingHud`
+2. `2-fun-and-depth/`: `ashPlumeClock`, `throttleDiscipline`, `turnDiscipline`,
+   `missionsWithDifferentGoals`, `fuelPlanning`, `damageThatChangesHandling`, `sortieDecisions`
+3. `3-feel-and-polish/`: `controlsAnswerAtEverySpeed`, `cameraNeverFightsThePilot`,
+   `landingsReadAsWhatHappened`, `crashesReadAsWhatHappened`, `flightModel`
+4. `4-look-and-originality/`: `terrainAndSkyInOneStyle`, `aircraftThatLooksBuilt`,
+   `instrumentsFlownNotDrawn`
+5. `game/assembleGame.js`, which imports everything else (content, world, HUD panels, screens).
+
+**Rule for the files in folders 1 to 4:** they import the vendored `../../vendor/three.module.min.js` or
+nothing at all, never another file of ours. Whatever they need (the palette, the ground sampler, the
+content lists) is passed in as an argument. They export plain functions and plain objects.
+
+Code style everywhere: ES modules, English, two-space indent, single quotes, semicolons, a three to five
+line header comment saying what the file is for, a one-line `/** ... */` above each export. No `eval`, no
+`new Function`, no network, no external fonts or images. Units: metres, seconds, x east, z south, y up;
+heading 0 = north (-z), 90 = east (+x). The HUD speaks knots, feet, feet per minute, litres.
+
+## The run (one sortie being flown)
+
+`game/flight/sortieRunner.js` owns a `run` object and steps it. Every system reads and writes this object:
+
+```
+run = {
+  sortie, aircraft,            // content objects
+  spec,                        // aircraft.specs after refits
+  flight,                      // flightModel.createFlight(...): pos, vel, quat, throttle, flaps, fuelL, cargoKg,
+                               //   onGround, crashed, stalled, mods, read { kt, trueKt, groundKt, altFt, aglFt,
+                               //   vsFpm, headingDeg, pitchDeg, rollDeg, aoaDeg, slipDeg, g, turnRateDps,
+                               //   stallMarginKt, rpm, surface, runwayId }
+  stick,                       // { pitch, roll, yaw, throttle, brake, gain, buffet }
+  pilot,                       // what the player or the autopilot asks for this frame: { pitch, roll, yaw,
+                               //   throttle, throttleSet, brake, drop (true on the frame the drop key goes down),
+                               //   choose (0 or 1 on the frame a decision key goes down, else null) }
+  env: { wind /* THREE.Vector3, m/s */, groundAt(x, z) },
+  world,                       // see below
+  clock,                       // ashPlumeClock: { stage, elapsedSec, footprint { x, z, radiusM }, ceilingM }
+  ash: { inside, edgeDistM /* + outside, - inside */, density, exposureSec },
+  fuel,                        // fuelPlanning.planFuel(...) result, refreshed every frame
+  damage,                      // damageThatChangesHandling state
+  throttle, turn,              // throttleDiscipline and turnDiscipline states
+  mission, desk,               // missionsWithDifferentGoals and sortieDecisions states
+  record,                      // flight record: the stats listed under Medals in content-format.md
+  radio,                       // radio operator state: radio.log = [{ speaker, text, atSec }]
+  cargoKg, payKr, payNotes,    // payKr starts at sortie.payKr; decisions and results change it; payNotes = [text]
+  timeSec,                     // seconds since the sortie started
+  events,                      // this frame's events: [{ type, ...data }]
+  landing, crash,              // set once: landingsReadAsWhatHappened / crashesReadAsWhatHappened results
+  over, overReason,            // null, or 'complete' / 'failed' with a sentence
+  tools,                       // helpers so content needs no imports (below)
+}
+```
+
+`run.world = { fields, fieldById(id), placeById(id), pointOf(id), crater: { x, z, rimM }, groundAt(x, z),
+palette }`. `fields` are the airfield content objects plus `elevationM`. `pointOf(id)` takes a place id or
+an airfield id and returns `{ id, name, x, z, groundM, isField }`. `groundAt` returns `{ heightM, biome,
+water, surface?, runwayId? }`.
+
+`run.tools = { distanceM(point), bearingDeg(point), etaSec(point), closesInSec(fieldId), formatClock(sec),
+fuelToReachL(point), runwayRelative(field, x, z), push(type, data) }`. `closesInSec` is the seconds until
+the ash footprint reaches that strip (0 when it is already closed). `push` appends to `run.events`.
+
+Event types pushed on `run.events`: the flight model's `stall`, `liftoff`, `touchdown`, `bounce`, `crash`,
+and the radio keys of content-format.md (`stage-start`, `gate-cleared`, `gate-missed`, `crate-on-target`,
+`crate-wide`, `pickup-loaded`, `plume-edge`, `plume-inside`, `strip-closing-soon`, `strip-closed`,
+`fuel-bingo`, `fuel-reserve`, `fuel-out`, `damage-taken`, `stall-warning`, `overspeed`, `decision-offered`,
+`decision-taken`, `final-approach`, `go-around`, `touchdown-smooth`, `touchdown-firm`, `touchdown-hard`,
+`sortie-complete`, `sortie-failed`).
+
+## Goals, missions and decisions
+
+`content/goals/<kind>.js` (nine files, one per goal kind of content-format.md, plus `index.js` exporting
+`GOALS` and `goalByKind`). Each imports nothing and exports:
+
+```
+{ id, name, verb, summary,
+  begin(stage, run) -> state,                 // state.done / state.failed ('reason') are read by the mission
+  step(state, stage, run, dt),                // pushes events with run.tools.push
+  targets(state, stage, run) -> [{ kind, x, y, z, radiusM, headingDeg, label, status, ...hints }],
+  checklist(state, stage, run) -> [{ text, done }],
+  progress(state, stage) -> 'short text' }
+```
+
+Target `kind` is one of `ring` (a hoop to fly through), `zone` (a drop circle on the ground), `runway`
+(land here: `fieldId`, `stop: true`, optional `waitSec`), `orbit` (`radiusM`, `altM`), `plume` (hold a band
+inside the ash edge: `minAltM`, `maxAltM`), `pass` (fly low along a line), `point` (arrive above a height).
+`status` is `next`, `later` or `done`. The first target with status `next` is what the HUD's AHEAD tag,
+the map and the autopilot use. Hints the autopilot reads: `maxKt`, `maxAglM`, `altM`, `fieldId`.
+
+`2-fun-and-depth/missionsWithDifferentGoals.js` runs a sortie's stages in order with a registry passed in:
+`startMissionWithDifferentGoals(sortie, goalsByKind, run, fromStage = 0)`, `stepMission(mission, run, dt)`,
+`missionTargets(mission, run)`, `missionChecklist(mission, run)` (every stage: `{ title, goalName, status,
+lines }`), `missionLandingField(mission)` (the id of the strip the sortie now ends on),
+`skipToStage(mission, index, run)`. `mission.stageIndex`, `mission.done`, `mission.failed`.
+
+`content/decisions/<kind>.js` (five files plus `index.js` exporting `DECISIONS` and `decisionByKind`):
+
+```
+{ id, title, question,
+  offerWhen(run, params) -> boolean,
+  options(run, params) -> [{ label, consequence }, { label, consequence }],   // consequence text is computed
+  take(run, params, index),                    // changes the run: fuel, clock, cargo, pay, the landing strip
+  autoPick(run, params) -> 0 | 1 }
+```
+
+`2-fun-and-depth/sortieDecisions.js`: `openSortieDecisions(sortie, decisionsByKind)`,
+`watchDecisions(desk, run, dt)`, `takeDecision(desk, run, index)`; `desk.open` is `null` or `{ kind, title,
+question, options, secondsLeft }`, `desk.taken = [{ kind, label, atSec }]`. Keys 1 and 2 choose.
+
+## Screens and the game facade
+
+`game/assembleGame.js` builds a `game` object and hands it to every screen:
+
+```
+game = {
+  content: { SORTIES, AIRCRAFT, REFITS, FAILURES, PLUME_STAGES, MEDALS, RADIO_LINES, AIRFIELDS, PLACES,
+             GOALS, DECISIONS },
+  counts,                      // [{ n, label }] counted from the lists above, never typed in
+  progress,                    // progress/saveSlots.js state
+  rule, win, lose,             // the one-line rule and the win and lose conditions, as strings
+  actions: { openTitle(), openHangar(), openBriefing(sortieId), fly(sortieId, options), retry(), flyNext() },
+  lastRun,                     // the run that just ended (for the debrief)
+}
+```
+
+A screen module exports `show<Name>Screen(root, game, params)` and returns `{ close() }`. It fills `root`
+(an empty `<div>` over the 3D canvas) with its own elements and removes them on `close()`. The 3D scene
+keeps drawing behind every screen, so screens leave the middle of the picture open where it helps.
+
+## Styles
+
+`game/styles/palette.css` defines the variables every panel uses: `--ink` (#f4ead2), `--dim` (#b9ad92),
+`--amber` (#ffc247), `--green` (#8fe3a0), `--red` (#ff5a48), `--teal` (#6fd6d0), `--panel` (rgba(22, 26,
+28, 0.78)), `--panel-solid` (#161a1c), `--line` (rgba(244, 234, 210, 0.22)), `--font-ui`, `--font-num`.
+`game/styles/panels.css` defines the shared classes: `.panel`, `.panel-title` (amber, spaced capitals),
+`.label` (small dim capitals), `.value`, `.big` (the large numerals), `.unit`, `.good`, `.warn`, `.bad`,
+`.key` (a key cap). Screens add their own sheet (`styles/screens.css`) and use the same variables.
+The game is drawn for a 1280 x 800 window and must stay readable when that picture is shrunk to 768 x 480:
+labels 14 to 16 px, key numbers 28 to 40 px, tile numbers 56 px and up.

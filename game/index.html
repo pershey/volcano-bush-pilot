@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kalderra Airlift</title>
+  <link rel="stylesheet" href="./styles/palette.css">
+  <link rel="stylesheet" href="./styles/panels.css">
+  <link rel="stylesheet" href="./styles/hud.css">
+  <link rel="stylesheet" href="./styles/readouts.css">
+  <link rel="stylesheet" href="./styles/screens.css">
+  <link rel="stylesheet" href="./styles/debrief.css">
+</head>
+<body>
+  <div id="stage">
+    <canvas id="view" width="1280" height="800" aria-label="Chase or cockpit view over the recognisable terrain of Kalderra island: the aircraft in frame with its instruments lit, a runway or a target ring ahead, and altitude, speed and heading on the HUD"></canvas>
+    <div id="hud" aria-label="Flight HUD: altitude, speed and heading, the lit instrument row, mission stages with different goals, throttle and turn discipline, fuel planning, damage that changes handling, and the sortie's decisions" hidden></div>
+    <div id="screens" aria-label="Title, hangar, briefing and debrief screens: the debrief reads every landing and crash back as what happened"></div>
+  </div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

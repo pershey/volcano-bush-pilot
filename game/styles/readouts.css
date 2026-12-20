@@ -1,0 +1,100 @@
+/* The altitude, speed and heading readout (altitudeSpeedHeadingHud.js): three boxes in a row.
+   Colours and fonts come from palette.css; every class starts with asr- (altitude speed readout). */
+
+.asr-strip {
+  display: flex;
+  gap: 8px;
+  width: 560px;
+  height: 84px;
+  box-sizing: border-box;
+  font-family: var(--font-ui);
+  color: var(--ink);
+  pointer-events: none;
+}
+
+.asr-box {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 8px 6px;
+  box-sizing: border-box;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  min-width: 0;
+}
+
+.asr-label {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  color: var(--amber);
+}
+
+.asr-row {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  line-height: 1;
+}
+
+.asr-big {
+  font-family: var(--font-num);
+  font-size: 38px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 0.95;
+  color: var(--ink);
+  text-shadow: 0 0 10px rgba(255, 194, 71, 0.35);
+}
+
+.asr-unit {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--dim);
+}
+
+.asr-sub {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 18px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--dim);
+}
+
+.asr-point {
+  min-width: 34px;
+  font-size: 15px;
+  color: var(--amber);
+}
+
+.asr-tape {
+  display: block;
+}
+
+.asr-tight {
+  color: var(--amber);
+}
+
+.asr-sink {
+  color: var(--red);
+}
+
+.asr-warn {
+  border-color: var(--red);
+  box-shadow: 0 0 12px rgba(255, 90, 72, 0.55);
+}
+
+.asr-warn .asr-big,
+.asr-warn .asr-label {
+  color: var(--red);
+}

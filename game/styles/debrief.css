@@ -1,0 +1,118 @@
+/* Debrief screen: result band on top, WHAT HAPPENED bottom left, SORTIE RECORD bottom right, keys below.
+   The top middle is left empty so the stopped aircraft or the wreck shows through from the 3D scene.
+   Uses the palette.css variables and the panels.css shared classes; every class here starts with dbf-.
+   Drawn for 1280 x 800 and kept readable when that picture is shrunk to 768 x 480. */
+
+.dbf-root {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 20px 24px 14px;
+  box-sizing: border-box;
+  color: var(--ink);
+  font-family: var(--font-ui);
+  pointer-events: none;
+}
+
+.dbf-root .panel { pointer-events: auto; }
+
+.dbf-band {
+  align-self: center;
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+  max-width: 880px;
+  padding: 10px 22px;
+  flex-wrap: wrap;
+  justify-content: center;
+  text-align: center;
+}
+
+.dbf-result { font-family: var(--font-num); font-size: 30px; letter-spacing: 0.14em; font-weight: 700; }
+.dbf-complete { color: var(--green); }
+.dbf-failed { color: var(--red); }
+.dbf-sortie { font-size: 18px; color: var(--ink); letter-spacing: 0.06em; }
+.dbf-reason { flex-basis: 100%; font-size: 15px; color: var(--dim); }
+
+.dbf-lower {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 20px;
+  margin-top: auto;
+}
+
+/* WHAT HAPPENED */
+.dbf-what { width: 600px; max-width: 52%; padding: 14px 20px 16px; box-sizing: border-box; }
+.dbf-gradebox { display: flex; align-items: center; gap: 18px; margin: 4px 0 8px; }
+.dbf-grade { font-family: var(--font-num); font-size: 64px; line-height: 1; font-weight: 800; letter-spacing: 0.04em; }
+.dbf-grade-none { color: var(--dim); font-size: 48px; }
+.dbf-crash .dbf-grade { color: var(--red); font-size: 56px; margin: 4px 0 6px; }
+.dbf-headline { display: flex; flex-direction: column; gap: 2px; }
+.dbf-points { font-family: var(--font-num); font-size: 28px; color: var(--ink); }
+.dbf-sub { font-size: 15px; color: var(--dim); }
+
+.dbf-lines { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+.dbf-line {
+  display: grid;
+  grid-template-columns: 190px 96px 56px 1fr;
+  align-items: baseline;
+  gap: 8px;
+  padding: 3px 0;
+  border-bottom: 1px solid var(--line);
+}
+.dbf-line-label { font-size: 14px; }
+.dbf-line-value { font-family: var(--font-num); font-size: 30px; text-align: right; line-height: 1.1; }
+.dbf-line-unit { font-size: 15px; color: var(--dim); }
+.dbf-line-note { font-size: 14px; color: var(--dim); text-align: right; }
+.dbf-good .dbf-line-label { border-left: 3px solid var(--green); padding-left: 6px; }
+.dbf-ok .dbf-line-label { border-left: 3px solid var(--amber); padding-left: 6px; }
+.dbf-bad .dbf-line-label { border-left: 3px solid var(--red); padding-left: 6px; }
+
+.dbf-crash-lines .dbf-line { grid-template-columns: 190px 1fr; }
+.dbf-crash-value { font-family: var(--font-num); font-size: 22px; color: var(--ink); }
+.dbf-cause { font-size: 18px; margin: 0 0 8px; color: var(--ink); }
+
+.dbf-sentence { font-size: 17px; line-height: 1.35; margin: 10px 0 6px; color: var(--ink); }
+.dbf-advice { display: flex; flex-direction: column; gap: 2px; font-size: 16px; line-height: 1.35; margin: 0; color: var(--teal); }
+
+/* SORTIE RECORD */
+.dbf-record { width: 420px; max-width: 40%; padding: 14px 20px 16px; box-sizing: border-box; }
+.dbf-pay { border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+.dbf-pay-note { font-size: 15px; color: var(--dim); line-height: 1.35; }
+.dbf-pay-total { display: flex; align-items: baseline; gap: 10px; margin-top: 4px; }
+.dbf-pay-total .big { font-family: var(--font-num); font-size: 36px; color: var(--amber); }
+
+.dbf-medals { padding: 8px 0; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 3px; }
+.dbf-medal { display: flex; align-items: center; gap: 8px; font-size: 16px; }
+.dbf-medal-dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+.dbf-medal-name { flex: 1; }
+.dbf-medal-tier { font-size: 13px; letter-spacing: 0.12em; }
+.dbf-tier-gold .dbf-medal-dot { background: #f2c641; box-shadow: 0 0 6px #f2c641; }
+.dbf-tier-gold .dbf-medal-tier { color: #f2c641; }
+.dbf-tier-silver .dbf-medal-dot { background: #cfd6da; }
+.dbf-tier-silver .dbf-medal-tier { color: #cfd6da; }
+.dbf-tier-bronze .dbf-medal-dot { background: #c98a52; }
+.dbf-tier-bronze .dbf-medal-tier { color: #c98a52; }
+.dbf-medal-none { font-size: 15px; color: var(--dim); }
+
+.dbf-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; padding-top: 8px; }
+.dbf-stat { display: flex; flex-direction: column; }
+.dbf-stat .big { font-family: var(--font-num); font-size: 30px; line-height: 1.1; }
+.dbf-stat .unit { font-size: 14px; color: var(--dim); }
+
+/* Keys */
+.dbf-keys { display: flex; justify-content: center; gap: 28px; padding-top: 10px; }
+.dbf-keyhint { display: flex; align-items: center; gap: 8px; font-size: 15px; }
+
+/* Narrow windows: stack nothing, just tighten so both panels stay side by side and legible. */
+@media (max-width: 960px) {
+  .dbf-root { padding: 12px 14px 10px; }
+  .dbf-grade { font-size: 52px; }
+  .dbf-line { grid-template-columns: 150px 80px 48px 1fr; }
+  .dbf-line-value { font-size: 28px; }
+  .dbf-line-note { display: none; }
+  .dbf-record { padding: 10px 14px; }
+}

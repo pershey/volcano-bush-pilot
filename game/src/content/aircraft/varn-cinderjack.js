@@ -1,0 +1,37 @@
+// Aircraft: Varn Observatory VC-3 Cinderjack, an armoured single built to fly into the plume and back out.
+// specs feed the flight model; build tells the airframe builder which parts to bolt on.
+export default {
+  id: 'varn-cinderjack',
+  name: 'Varn VC-3 Cinderjack',
+  role: 'Armoured ash sampler',
+  unlockSortie: 8,
+  blurb: 'Plated belly, sealed cowl and a sample scoop under the wing. The observatory says it is safe in the plume. The observatory stays on the ground.',
+  specs: {
+    emptyKg: 1180,
+    payloadKg: 300,
+    maxFuelL: 240,
+    wingAreaM2: 19.5,
+    spanM: 11.8,
+    lengthM: 9.2,
+    powerKw: 310,
+    stallKt: 56,
+    cruiseKt: 124,
+    vneKt: 215,
+    rollRateDps: 68,
+    pitchRateDps: 35,
+    yawRateDps: 25,
+    burnLphCruise: 88,
+    gearStrengthFpm: 840,
+  },
+  build: {
+    wing: 'low',
+    struts: false,
+    gear: 'taildragger',
+    engines: 1,
+    propBlades: 3,
+    tail: 'conventional',
+    registration: 'KA-VCJ',
+    colors: { body: '#3b3f44', trim: '#e2662a', wing: '#4a4f55', cowl: '#1c1e21' },
+  },
+  quirks: ['The armour makes it heavy in the flare; land it with power', 'Shrugs off ash that would choke anything else, but it still drinks fuel'],
+};

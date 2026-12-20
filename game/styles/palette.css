@@ -1,0 +1,60 @@
+/* The one palette every panel, screen and instrument uses. The same hues are in
+   src/4-look-and-originality/terrainAndSkyInOneStyle.js for the 3D world. */
+:root {
+  --ink: #f4ead2;
+  --dim: #b9ad92;
+  --amber: #ffc247;
+  --green: #8fe3a0;
+  --red: #ff5a48;
+  --teal: #6fd6d0;
+  --panel: rgba(22, 26, 28, 0.78);
+  --panel-solid: #161a1c;
+  --line: rgba(244, 234, 210, 0.22);
+  --font-ui: Bahnschrift, 'DIN Alternate', 'Roboto Condensed', 'Arial Narrow', sans-serif;
+  --font-num: Bahnschrift, 'DIN Alternate', 'Roboto Condensed', 'Arial Narrow', sans-serif;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: #0d1012;
+  color: var(--ink);
+  font-family: var(--font-ui);
+  overflow: hidden;
+}
+
+/* The game is laid out for 1280 x 800 and scaled as one piece to fit the window. */
+#stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1280px;
+  height: 800px;
+  transform-origin: 0 0;
+  overflow: hidden;
+  background: #1a1f22;
+}
+
+#view {
+  position: absolute;
+  inset: 0;
+  width: 1280px;
+  height: 800px;
+  display: block;
+}
+
+#hud,
+#screens {
+  position: absolute;
+  inset: 0;
+}
+
+#hud {
+  pointer-events: none;
+}
+
+#hud[hidden],
+#screens[hidden] {
+  display: none;
+}
