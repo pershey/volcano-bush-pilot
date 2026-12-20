@@ -11,7 +11,7 @@ export default {
   timeOfDay: 'dusk',
   wind: { fromDeg: 30, kt: 22 },
   plume: { stage: 'long-dark', clockStartMin: 3 },
-  fuelL: 120,
+  fuelL: 37,
   cargo: { name: 'blankets and hand lamps', kg: 40 },
   payKr: 1000,
   stages: [

@@ -11,7 +11,7 @@ export default {
   timeOfDay: 'dusk',
   wind: { fromDeg: 300, kt: 14 },
   plume: { stage: 'black-anvil', clockStartMin: 1 },
-  fuelL: 230,
+  fuelL: 59,
   cargo: { name: 'feed pallets', kg: 950 },
   payKr: 520,
   stages: [

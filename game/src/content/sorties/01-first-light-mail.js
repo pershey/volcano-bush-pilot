@@ -12,7 +12,7 @@ export default {
   timeOfDay: 'dawn',
   wind: { fromDeg: 285, kt: 6 },
   plume: { stage: 'first-breath', clockStartMin: 0 },
-  fuelL: 110,
+  fuelL: 26,
   cargo: { name: 'mail sacks', kg: 120 },
   payKr: 300,
   stages: [

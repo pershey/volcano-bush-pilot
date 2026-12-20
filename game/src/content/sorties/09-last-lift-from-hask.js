@@ -11,8 +11,8 @@ export default {
   start: 'runway',
   timeOfDay: 'day',
   wind: { fromDeg: 150, kt: 12 },
-  plume: { stage: 'ember-fall', clockStartMin: 1 },
-  fuelL: 58,
+  plume: { stage: 'black-anvil', clockStartMin: 1 },
+  fuelL: 52,
   cargo: { name: 'blankets and a hand pump', kg: 90 },
   payKr: 720,
   stages: [

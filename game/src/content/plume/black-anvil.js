@@ -5,7 +5,7 @@ export default {
   order: 3,
   name: 'Black Anvil',
   radiusKm: 2.8,
-  growthKmPerMin: 0.32,
+  growthKmPerMin: 0.28,
   ceilingM: 2900,
   ashDensity: 0.62,
   driftDeg: 125,

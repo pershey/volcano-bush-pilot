@@ -11,7 +11,7 @@ export default {
   timeOfDay: 'day',
   wind: { fromDeg: 270, kt: 12 },
   plume: { stage: 'black-anvil', clockStartMin: 0 },
-  fuelL: 160,
+  fuelL: 41,
   cargo: { name: 'filters and water', kg: 300 },
   payKr: 480,
   stages: [

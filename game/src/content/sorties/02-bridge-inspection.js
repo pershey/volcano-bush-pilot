@@ -11,7 +11,7 @@ export default {
   timeOfDay: 'day',
   wind: { fromDeg: 300, kt: 8 },
   plume: { stage: 'first-breath', clockStartMin: 0 },
-  fuelL: 105,
+  fuelL: 23,
   cargo: { name: 'survey camera', kg: 60 },
   payKr: 340,
   stages: [

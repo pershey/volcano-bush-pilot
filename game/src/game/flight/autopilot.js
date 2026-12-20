@@ -32,6 +32,17 @@ export function flyByAutopilot(auto, run, dt) {
     pilot.brake = flight.onGround;
     return pilot;
   }
+  if (!flight.onGround && auto.mode === 'takeoff') auto.mode = 'climbout';
+  if (auto.mode === 'climbout') {
+    // Climb straight ahead off the strip before turning for the target: a banked turn at tree height
+    // toward rising ground is how a fast aircraft scrapes a hillside.
+    if (read.aglFt * 0.3048 < 60 && !flight.onGround) {
+      auto.note = 'AUTOPILOT: CLIMB-OUT';
+      steer(run, trackDeg(flight), flight.pos.y + 150, spec.cruiseKt * 0.75, dt);
+      return pilot;
+    }
+    auto.mode = 'enroute';
+  }
   if (target.kind === 'runway') return flyApproach(auto, run, dt);
   if (flight.onGround) return flyTakeoff(auto, run);
   run.flapSetting = 0;
@@ -199,7 +210,7 @@ function flyApproach(auto, run, dt) {
   const aimM = short ? Math.min(110, field.lengthM * 0.15) : 110;
   const pathTan = approachSlope(auto, run, field, aimM);
   const established = rel.pastThresholdM < -500 && Math.abs(rel.rightOfCentreM) < 320 && Math.abs(turnError(trackDeg(flight), field.headingDeg)) < 50;
-  if (auto.mode !== 'final' && established) auto.mode = 'final';
+  if (auto.mode !== 'final' && established && flight.engineOn) auto.mode = 'final';
   if (auto.mode === 'final' && (rel.pastThresholdM > field.lengthM * 0.6 || Math.abs(rel.rightOfCentreM) > 700)) auto.mode = 'enroute';
   if (auto.mode !== 'final') {
     // Fly to a fix on the extended centre line, 2.6 km out, and turn in from there.
@@ -219,12 +230,33 @@ function flyApproach(auto, run, dt) {
     // Slow down and take half flap before the turn in: a slippery aircraft cannot lose its cruise speed
     // on a steep final with the throttle closed.
     const nearM = Math.hypot(field.x - flight.pos.x, field.z - flight.pos.z);
+    if (!flight.engineOn) {
+      // No engine: glide clean at best-glide speed and save the height for the strip.
+      // Plan on a cautious glide ratio: the real one with the windmilling prop is nearer 6 to 1.
+      const glide = 5.5;
+      const threshold = { x: field.x - Math.sin(rad) * (field.lengthM / 2), z: field.z + Math.cos(rad) * (field.lengthM / 2) };
+      // A key point on the extended centre line, out past whatever ground the final has to clear: glide
+      // to it, circle there while high, and turn in once the height left matches the distance.
+      const heightM = flight.pos.y - field.elevationM;
+      const keyM = Math.max(1200, ((pathTan * 1.6) / (1 / glide)) * 300);
+      const key = { x: threshold.x - Math.sin(rad) * keyM, z: threshold.z + Math.cos(rad) * keyM };
+      const need = (alongM) => (alongM + aimM) / glide + 20;
+      const lined = before > 300 && Math.abs(rel.rightOfCentreM) < before * 0.25 + 30 && Math.abs(turnError(trackDeg(flight), field.headingDeg)) < 40;
+      const high = heightM > need(Math.max(before, keyM)) + 30;
+      const glideDeg = high ? bearingTo(flight, key) : wrap360(field.headingDeg - clamp(rel.rightOfCentreM * 0.08, -60, 60));
+      auto.note = `AUTOPILOT: GLIDING TO ${field.runway}`;
+      steer(run, awayFromTerrain(run, glideDeg), flight.pos.y, spec.stallKt * 1.35, dt, { sinkMs: (read.groundKt * KT) / glide });
+      if (read.kt > spec.stallKt * 1.45) pilot.pitch = Math.max(pilot.pitch, 0.1);
+      if (lined && !high) auto.mode = 'final';
+      return pilot;
+    }
     if (nearM < 4500) run.flapSetting = 0.5;
     steer(run, joinDeg, Math.max(joinAltM, terrainFloor(run, joinDeg, 90)), nearM < 4500 ? spec.stallKt * 1.4 : spec.cruiseKt * 0.8, dt);
     return pilot;
   }
   auto.note = `AUTOPILOT: FINAL ${field.runway}`;
-  run.flapSetting = rel.pastThresholdM > -2400 ? 1 : 0.5;
+  // Gliding, flaps cost reach: hold them until the strip is made.
+  run.flapSetting = !flight.engineOn ? (rel.pastThresholdM > -300 ? 1 : 0) : rel.pastThresholdM > -2400 ? 1 : 0.5;
   const toAim = Math.max(0, aimM - rel.pastThresholdM);
   let pathAltM = field.elevationM + flight.aero.gearHeightM + pathTan * toAim;
   const before = -rel.pastThresholdM;
@@ -238,7 +270,10 @@ function flyApproach(auto, run, dt) {
   }
   const wheelsM = read.aglFt * 0.3048;
   // Steer the ground track, not the nose, onto the centre line: the crab into a crosswind comes free.
-  const trackWant = field.headingDeg - clamp(rel.rightOfCentreM * (short ? 0.6 : 0.3), -30, 30);
+  // Ask for a sideways closing speed in proportion to the offset, so the cut angle shrinks as the line
+  // nears and the aircraft settles on it instead of swinging through it.
+  const gsMs = Math.max(15, read.groundKt * KT);
+  const trackWant = field.headingDeg - (Math.asin(clamp((rel.rightOfCentreM * 0.12) / gsMs, -0.5, 0.5)) * 180) / Math.PI;
   const headingDeg = wrap360(read.headingDeg + turnError(trackDeg(flight), trackWant));
   const speedKt = spec.stallKt * (short ? (wheelsM < 20 ? 1.15 : 1.22) : wheelsM < 20 ? 1.2 : 1.3);
   const flareM = clamp(pathTan * read.groundKt * KT * 1.4, 4, 9);

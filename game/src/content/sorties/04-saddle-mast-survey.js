@@ -11,7 +11,7 @@ export default {
   timeOfDay: 'day',
   wind: { fromDeg: 120, kt: 12 },
   plume: { stage: 'grey-curtain', clockStartMin: 1 },
-  fuelL: 90,
+  fuelL: 17,
   cargo: { name: 'long-lens camera', kg: 25 },
   payKr: 420,
   stages: [

@@ -11,7 +11,7 @@ export default {
   timeOfDay: 'day',
   wind: { fromDeg: 250, kt: 10 },
   plume: { stage: 'grey-curtain', clockStartMin: 0 },
-  fuelL: 95,
+  fuelL: 17,
   cargo: { name: 'stretcher and splints', kg: 40 },
   payKr: 380,
   stages: [

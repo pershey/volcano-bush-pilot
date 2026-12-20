@@ -5,7 +5,7 @@ export default {
   order: 4,
   name: 'Ember Fall',
   radiusKm: 3.3,
-  growthKmPerMin: 0.38,
+  growthKmPerMin: 0.3,
   ceilingM: 3300,
   ashDensity: 0.8,
   driftDeg: 130,

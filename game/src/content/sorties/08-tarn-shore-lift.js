@@ -11,7 +11,7 @@ export default {
   timeOfDay: 'dusk',
   wind: { fromDeg: 260, kt: 16 },
   plume: { stage: 'ember-fall', clockStartMin: 1 },
-  fuelL: 190,
+  fuelL: 65,
   cargo: { name: 'stretchers and oxygen', kg: 180 },
   payKr: 650,
   stages: [

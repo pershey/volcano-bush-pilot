@@ -5,7 +5,7 @@ export default {
   order: 5,
   name: 'Long Dark',
   radiusKm: 3.8,
-  growthKmPerMin: 0.44,
+  growthKmPerMin: 0.32,
   ceilingM: 3600,
   ashDensity: 0.95,
   driftDeg: 135,

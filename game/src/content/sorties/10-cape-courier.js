@@ -11,7 +11,7 @@ export default {
   timeOfDay: 'dusk',
   wind: { fromDeg: 20, kt: 18 },
   plume: { stage: 'ember-fall', clockStartMin: 2 },
-  fuelL: 100,
+  fuelL: 27,
   cargo: { name: 'pump valve and dispatches', kg: 70 },
   payKr: 760,
   stages: [

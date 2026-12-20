@@ -11,7 +11,7 @@ export default {
   timeOfDay: 'day',
   wind: { fromDeg: 160, kt: 15 },
   plume: { stage: 'black-anvil', clockStartMin: 2 },
-  fuelL: 140,
+  fuelL: 36,
   cargo: { name: 'sample pods', kg: 90 },
   payKr: 600,
   stages: [
