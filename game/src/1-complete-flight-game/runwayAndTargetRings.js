@@ -36,10 +36,23 @@ export function buildRunway(field, palette) {
     }
     group.add(lampPoints(white, '#fff2c4', 5), lampPoints(green, '#5cff8a', 6), lampPoints(red, '#ff4a3a', 6));
   }
-  // Approach slope lights beside the touchdown zone: four boxes, red below the glide path, white above.
+  // Approach slope lights abeam the aim point: four boxes, each with a lamp that keeps its size on
+  // screen. lightApproachSlope turns them red or white for the angle they are seen from.
   const slope = new THREE.Group();
   slope.name = 'approach-slope-lights';
-  for (let i = 0; i < 4; i++) slope.add(at(new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.4, 1), new THREE.MeshBasicMaterial({ color: i < 2 ? '#ff4a3a' : '#fff2c4', fog: false })), -field.widthM / 2 - 9 - i * 4, 1, half - 150));
+  const slopeLamps = [];
+  const slopeZ = half - aimPastThresholdM(field);
+  for (let i = 0; i < 4; i++) {
+    const x = -field.widthM / 2 - 10 - i * 6;
+    const box = at(new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.8, 1.2), new THREE.MeshBasicMaterial({ color: i < 2 ? SLOPE_RED : SLOPE_WHITE, fog: false })), x, 1, slopeZ);
+    const lamp = lampPoints([x, 1.2, slopeZ + 0.8], i < 2 ? SLOPE_RED : SLOPE_WHITE, 8);
+    lamp.name = 'approach-slope-lamp';
+    slope.add(box, lamp);
+    slopeLamps.push([box.material, lamp.material]);
+  }
+  slope.userData.lamps = slopeLamps;
+  slope.userData.red = 2;
+  group.userData.slopeLights = slope;
   group.add(slope);
   const pole = at(new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 9, 5), new THREE.MeshLambertMaterial({ color: '#d8d2c2' })), field.widthM / 2 + 18, 4.5, half - 60);
   const sock = at(new THREE.Mesh(new THREE.ConeGeometry(1.3, 6, 6), new THREE.MeshLambertMaterial({ color: '#ff8a2a', flatShading: true })), field.widthM / 2 + 18, 8.6, half - 57);
@@ -113,6 +126,51 @@ export function aheadTag(flight, target) {
   const turn = Math.abs(offNoseDeg) < 4 ? 'DEAD AHEAD' : `${Math.abs(Math.round(offNoseDeg))}\u00b0 ${offNoseDeg > 0 ? 'RIGHT' : 'LEFT'}`;
   return { label: target.label, distanceM, distanceText: distanceM >= 1000 ? `${(distanceM / 1000).toFixed(1)} km` : `${Math.round(distanceM / 10) * 10} m`, bearingDeg, offNoseDeg, turn, aboveM: (target.y ?? flight.pos.y) - flight.pos.y };
 }
+
+/** How the four slope lights read: red lamps counted from the runway side, LOW (4 red) to HIGH (4 white). */
+export const GLIDE_PATH_WORDS = ['LOW', 'SLIGHTLY LOW', 'ON PATH', 'SLIGHTLY HIGH', 'HIGH'];
+// Degrees off the glide path where the lights change: inside 0.25 reads on path, past 0.75 low or high.
+const GLIDE_STEP_DEG = [-0.75, -0.25, 0.25, 0.75];
+
+/** Where the aim point lies past the threshold: 110 m, or less on a short strip (as the autopilot aims). */
+export function aimPastThresholdM(field) {
+  return field.lengthM < 600 ? Math.min(110, field.lengthM * 0.15) : 110;
+}
+
+/**
+ * The glide path as the slope lights show it from a point (the eye, or the wheels): the angle up from
+ * the aim point, how far that is off the path, the red and white lamp counts and the word for them.
+ * `facing` is false when the point is past the aim point or far off to the side of the approach.
+ */
+export function glidePathReading(field, x, y, z, pathDeg) {
+  const rel = runwayRelative(field, x, z);
+  const toAimM = aimPastThresholdM(field) - rel.pastThresholdM;
+  const angleDeg = (Math.atan2(y - field.elevationM, Math.max(1, toAimM)) * 180) / Math.PI;
+  const offDeg = angleDeg - pathDeg;
+  let white = 0;
+  while (white < 4 && offDeg > GLIDE_STEP_DEG[white]) white++;
+  return { angleDeg, pathDeg, offDeg, toAimM, red: 4 - white, white, word: GLIDE_PATH_WORDS[white], facing: toAimM > 30 && Math.abs(rel.rightOfCentreM) < toAimM * 0.6 + 150 };
+}
+
+/** Turn a runway's slope lights red or white for the angle they are seen from. Display only. */
+export function lightApproachSlope(runway, field, x, y, z, pathDeg) {
+  const slope = runway.userData.slopeLights;
+  if (!slope) return null;
+  const reading = glidePathReading(field, x, y, z, pathDeg);
+  // Seen from past the aim point (or from beside the strip) the lamps hold the on-path picture.
+  const red = reading.facing ? reading.red : 2;
+  if (slope.userData.red !== red) {
+    slope.userData.red = red;
+    slope.userData.lamps.forEach(([box, lamp], i) => {
+      box.color.set(i < red ? SLOPE_RED : SLOPE_WHITE);
+      lamp.color.set(i < red ? SLOPE_RED : SLOPE_WHITE);
+    });
+  }
+  return reading;
+}
+
+const SLOPE_RED = '#ff3626';
+const SLOPE_WHITE = '#fff6dc';
 
 function paintRunway(field, palette) {
   const canvas = document.createElement('canvas');

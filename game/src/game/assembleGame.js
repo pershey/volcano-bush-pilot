@@ -9,11 +9,13 @@ import { buildFlightHud } from './hud/flightHud.js';
 import { createFlightSession, beginSession, stepSession, showSessionParked } from './flightSession.js';
 import { summariseRun } from './flight/sortieRunner.js';
 import { listenToPilot } from './flight/pilotInput.js';
+import { createFlightSynth, hushFlightSound } from './sound/flightSynth.js';
 import { loadProgress, recordSortieResult } from './progress/saveSlots.js';
 import { showTitleScreen } from './screens/titleScreen.js';
 import { showHangarScreen } from './screens/hangarScreen.js';
 import { showBriefingScreen } from './screens/briefingScreen.js';
 import { showDebriefScreen } from './screens/debriefScreen.js';
+import { pressScreenKeysFromPad } from './screens/padOnScreens.js';
 import { ASH_RULE, ASH_WIN, ASH_LOSE, startAshPlumeClock, advanceAshClock } from '../2-fun-and-depth/ashPlumeClock.js';
 
 /** Build everything on the page's elements and start the loop. Returns the game object. */
@@ -37,7 +39,9 @@ export function assembleGame(page) {
   const view = createStageView(page.canvas, page.stage);
   const hud = buildFlightHud(page.hud, game, world);
   const session = createFlightSession(game, world, view, hud);
+  session.sound = createFlightSynth(globalThis);
   const input = listenToPilot(globalThis);
+  const padOnScreens = { down: null };
   let screen = null;
   let lastFlight = null;
   let titleClock = null;
@@ -51,6 +55,7 @@ export function assembleGame(page) {
     page.screens.hidden = flying;
     page.hud.classList.toggle('cockpit', false);
     input.enabled = flying;
+    if (!flying) hushFlightSound(session.sound);
     input.held.clear();
     input.taps.length = 0;
     frameViewFor(view, mode);
@@ -95,6 +100,8 @@ export function assembleGame(page) {
     const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000 || 0.016));
     last = now;
     game.timeSec += dt;
+    if (game.mode === 'flight') padOnScreens.down = null;
+    else pressScreenKeysFromPad(padOnScreens);
     if (game.mode === 'flight') {
       page.hud.classList.toggle('cockpit', session.viewId === 'cockpit');
       const result = stepSession(session, dt, game.timeSec, input);
@@ -116,6 +123,7 @@ export function assembleGame(page) {
   game.world = world;
   game.view = view;
   game.session = session;
+  game.sound = session.sound;
   game.hud = hud;
   game.page = page;
   game.contentProblems = problems;

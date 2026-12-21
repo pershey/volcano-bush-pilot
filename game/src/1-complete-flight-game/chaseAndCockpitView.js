@@ -1,7 +1,8 @@
-// The two views a flight game is flown from. The chase view sits straight behind the tail and above
+// The views a flight game is flown from. The chase view sits straight behind the tail and above
 // it, with the whole aircraft in frame low in the picture, so the runway or the next ring is seen
 // over its nose and never behind it;
-// the cockpit view sits at the pilot's eye behind the cowl with the instrument panel under the glass.
+// the cockpit view sits at the pilot's eye behind the cowl with the instrument panel under the glass;
+// the fly-by view stands on the ground ahead and watches the aircraft go past.
 // Each view only says where the camera would like to be: the rig in 3-feel-and-polish decides how it
 // gets there. Imports the vendored library only.
 import * as THREE from '../../vendor/three.module.min.js';
@@ -9,6 +10,7 @@ import * as THREE from '../../vendor/three.module.min.js';
 export const VIEWS = [
   { id: 'chase', name: 'CHASE VIEW', hint: 'aircraft in frame' },
   { id: 'cockpit', name: 'COCKPIT VIEW', hint: 'instruments under the glass' },
+  { id: 'flyby', name: 'FLYBY VIEW', hint: 'watch it pass from the ground' },
 ];
 
 // Where the chase camera sits, in aircraft lengths from the airframe.
@@ -53,9 +55,49 @@ export function cockpitViewPose(flight, pose = newPose()) {
   return pose;
 }
 
+/**
+ * The fly-by view: a camera stood low beside the flight path ahead, watching the aircraft come up and
+ * pass. Once it has gone by and is drawing away the camera is stood again further along. The rig keeps
+ * it above the ground; the lens closes in as the aircraft gets farther off.
+ */
+export function flybyViewPose(flight, pose = newPose()) {
+  const length = flight.spec.lengthM;
+  const spot = pose.flyby ?? (pose.flyby = { placed: false, at: new THREE.Vector3() });
+  OFFSET.copy(flight.pos).sub(spot.at);
+  const distM = OFFSET.length();
+  const passed = OFFSET.x * flight.vel.x + OFFSET.z * flight.vel.z > 0;
+  if (!spot.placed || distM > length * 90 || (passed && distM > length * 28)) placeFlybySpot(flight, spot, length);
+  pose.position.copy(spot.at);
+  pose.target.copy(flight.pos);
+  pose.up.set(0, 1, 0);
+  pose.pivot = spot.at;
+  pose.rigid = true;
+  pose.fovDeg = clamp((2 * Math.atan((length * 2.2) / Math.max(1, spot.at.distanceTo(flight.pos))) * 180) / Math.PI, 18, 60);
+  return pose;
+}
+
 /** The pose for a view by id. */
 export function viewPose(viewId, flight, pose) {
-  return viewId === 'cockpit' ? cockpitViewPose(flight, pose) : chaseViewPose(flight, pose);
+  // Coming into the fly-by view always stands a fresh camera ahead of the aircraft.
+  if (pose && pose.viewId !== viewId && pose.flyby) pose.flyby.placed = false;
+  const next = viewId === 'cockpit' ? cockpitViewPose(flight, pose) : viewId === 'flyby' ? flybyViewPose(flight, pose) : chaseViewPose(flight, pose);
+  next.viewId = viewId;
+  return next;
+}
+
+// Stand the fly-by camera along the ground track ahead, a little to the right of it, near the ground
+// under the aircraft (or a few lengths under the aircraft when it is high).
+function placeFlybySpot(flight, spot, length) {
+  const speed = Math.hypot(flight.vel.x, flight.vel.z);
+  const heading = (flight.read.headingDeg * Math.PI) / 180;
+  const ax = speed > 5 ? flight.vel.x / speed : Math.sin(heading);
+  const az = speed > 5 ? flight.vel.z / speed : -Math.cos(heading);
+  const aheadM = Math.max(length * 22, Math.min(length * 45, speed * 6));
+  const climbM = speed > 5 ? (flight.vel.y / speed) * aheadM : 0;
+  const groundM = flight.pos.y - (flight.aero ? flight.aero.gearHeightM : 0) - (flight.read.aglFt ?? 0) * 0.3048;
+  spot.at.set(flight.pos.x + ax * aheadM - az * length * 3.5, 0, flight.pos.z + az * aheadM + ax * length * 3.5);
+  spot.at.y = Math.max(groundM + 4, flight.pos.y + climbM - length * 3);
+  spot.placed = true;
 }
 
 /** The view after this one: the camera key cycles through them. */
@@ -80,3 +122,4 @@ function clamp(v, lo, hi) {
 const AHEAD = new THREE.Vector3();
 const RIGHT = new THREE.Vector3();
 const EYE = new THREE.Vector3();
+const OFFSET = new THREE.Vector3();

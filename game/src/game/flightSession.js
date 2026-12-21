@@ -14,6 +14,7 @@ import { createAutopilot, flyByAutopilot } from './flight/autopilot.js';
 import { readPilot, pilotIsFlying } from './flight/pilotInput.js';
 import { fittedRefits } from './progress/saveSlots.js';
 import { orbitCamera } from './stageView.js';
+import { playFlightSound, hushFlightSound } from './sound/flightSynth.js';
 
 const HOLD_AFTER_END_SEC = 3.2;
 
@@ -74,6 +75,7 @@ export function stepSession(session, dt, timeSec, input) {
     stepSortieRun(run, dt);
   }
   drawSession(session, dt, timeSec);
+  playFlightSound(session.sound, run, !session.paused);
   if (run.crash && !session.wreck) {
     const event = run.crash.event ?? { cause: 'hard-impact' };
     session.wreck = stageWreck(world.scene, session.airframe, { ...event, groundM: world.groundAt(run.flight.pos.x, run.flight.pos.z).heightM });
@@ -114,6 +116,7 @@ export function drawSession(session, dt, timeSec) {
 /** Behind the hangar, the briefing and the debrief: the aircraft where it stands, the camera circling it. */
 export function showSessionParked(session, dt, timeSec, closeUp) {
   const { run, world, view } = session;
+  hushFlightSound(session.sound);
   if (!run) return;
   if (!session.wreck) animateAirframe(session.airframe, run.flight, run.stick, timeSec);
   else animateWreck(session.wreck, timeSec);

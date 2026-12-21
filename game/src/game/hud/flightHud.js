@@ -1,6 +1,6 @@
 // The flight HUD, assembled. One call builds every panel on the 1280 x 800 stage and one call a frame
 // refreshes them all from the run: the rule, the mission, the ash clock, the island map, altitude speed
-// and heading, the AHEAD tag, fuel, damage, the decision, the two disciplines, the lit instrument row,
+// and heading, the AHEAD tag and the flight path marker, fuel, damage, the decision, the two disciplines, the lit instrument row,
 // the corner boards, the control strip and the content band. The instruments are flown first and the
 // numbers on the HUD are read off them, so a needle and its number always agree.
 import { buildAltitudeSpeedHeadingHud } from '../../1-complete-flight-game/altitudeSpeedHeadingHud.js';
@@ -16,8 +16,11 @@ import { buildDamagePanel } from './damagePanel.js';
 import { buildDecisionPanel } from './decisionPanel.js';
 import { buildDisciplinePanel } from './disciplinePanel.js';
 import { buildAheadTag } from './aheadTag.js';
+import { buildPathMarker } from './pathMarker.js';
+import { lightApproachSlopes } from '../world/buildWorld.js';
 import { buildRadioBoard, buildFeelBoard } from './cornerBoards.js';
-import { keyGuideWithView } from '../flight/pilotInput.js';
+import { keyGuideWithView, gamepadIsConnected } from '../flight/pilotInput.js';
+import { soundIsOn } from '../sound/flightSynth.js';
 import { countBandText } from '../contentCounts.js';
 import { el, setText, panel } from './dom.js';
 
@@ -54,6 +57,7 @@ export function buildFlightHud(root, game, world) {
   const updateDiscipline = buildDisciplinePanel(right);
 
   const readouts = buildAltitudeSpeedHeadingHud(el('div', 'hud-asr', null, root));
+  const updatePathMarker = buildPathMarker(root, STAGE);
   const updateAhead = buildAheadTag(root, STAGE);
   const instrumentHolder = el('div', 'hud-instruments', null, root);
   const instrumentCanvas = el('canvas', '', null, instrumentHolder);
@@ -61,12 +65,20 @@ export function buildFlightHud(root, game, world) {
   const updateRadio = buildRadioBoard(root);
   const updateFeel = buildFeelBoard(root);
 
+  // The control strip names the keys, or the pad's sticks and buttons once a gamepad is connected.
   const strip = el('div', 'hud-strip', null, root);
-  const stripItems = keyGuideWithView('').map((entry) => {
-    const item = el('span', '', null, strip);
-    el('span', 'key', entry.keys, item);
-    return el('span', entry.does.startsWith('VIEW') ? 'view' : '', entry.does, item);
-  });
+  let stripItems = [];
+  let stripOnPad = null;
+  const fillStrip = (onPad) => {
+    strip.replaceChildren();
+    stripItems = keyGuideWithView('', true, onPad).map((entry) => {
+      const item = el('span', '', null, strip);
+      el('span', 'key', entry.keys, item);
+      return el('span', entry.does.startsWith('VIEW') ? 'view' : '', entry.does, item);
+    });
+    stripOnPad = onPad;
+  };
+  fillStrip(false);
   el('div', 'hud-band', countBandText(game.counts), root);
   const paused = el('div', 'panel hud-pause', 'PAUSED \u00b7 P TO RESUME', root);
   paused.hidden = true;
@@ -110,10 +122,18 @@ export function buildFlightHud(root, game, world) {
       updateDamage(run);
       updateDecision(run);
       updateDiscipline(run);
-      updateAhead(run, camera, gate);
+      const aheadBox = updateAhead(run, camera, gate);
+      updatePathMarker(run, camera, gate, aheadBox);
+      // The slope lights read from the wheels in flight, the same reading as the AHEAD tag's glide line.
+      if (world.runways) {
+        const gearM = run.flight.aero ? run.flight.aero.gearHeightM : 0;
+        lightApproachSlopes(world, { x: run.flight.pos.x, y: run.flight.pos.y - gearM, z: run.flight.pos.z });
+      }
       updateRadio(run, readings);
       updateFeel(run, viewName(view));
-      keyGuideWithView(viewName(view)).forEach((entry, index) => setText(stripItems[index], entry.does));
+      const onPad = gamepadIsConnected();
+      if (onPad !== stripOnPad) fillStrip(onPad);
+      keyGuideWithView(viewName(view), soundIsOn(), onPad).forEach((entry, index) => setText(stripItems[index], entry.does));
       const ashVeil = Math.min(0.9, run.ash.density * 0.8 + (1 - run.flight.mods.visibility) * 0.5);
       if (Math.abs((veil.__opacity ?? 0) - ashVeil) > 0.01) {
         veil.__opacity = ashVeil;

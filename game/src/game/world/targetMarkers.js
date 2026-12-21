@@ -3,7 +3,7 @@
 // for an orbit, and for a landing an approach gate standing on short final, so the runway is always
 // seen through the ring that leads to it.
 import * as THREE from '../../../vendor/three.module.min.js';
-import { buildTargetRing, placeTargetRing, runwayApproachPoint } from '../../1-complete-flight-game/runwayAndTargetRings.js';
+import { buildTargetRing, placeTargetRing, runwayApproachPoint, aimPastThresholdM } from '../../1-complete-flight-game/runwayAndTargetRings.js';
 
 const APPROACH_GATE = { beforeThresholdM: 420, radiusM: 42, glideDeg: 3.6 };
 
@@ -48,7 +48,30 @@ export function approachGateFor(world, fieldId) {
   const field = world.fieldById(fieldId);
   if (!field) return null;
   const point = runwayApproachPoint(field, APPROACH_GATE.beforeThresholdM, APPROACH_GATE.glideDeg);
-  return { x: point.x, y: point.y, z: point.z, headingDeg: field.headingDeg, radiusM: APPROACH_GATE.radiusM, field };
+  return { x: point.x, y: point.y, z: point.z, headingDeg: field.headingDeg, radiusM: APPROACH_GATE.radiusM, field, glideDeg: glidePathDegFor(world, field) };
+}
+
+/**
+ * The glide path a strip's slope lights are set to: the autopilot's standard 3.6 degrees, or steeper
+ * where the ground before the threshold would cut the line, worked out the same way the autopilot
+ * does it. Measured once per strip and kept on the world.
+ */
+export function glidePathDegFor(world, field) {
+  world.glideDegById = world.glideDegById ?? new Map();
+  const known = world.glideDegById.get(field.id);
+  if (known !== undefined) return known;
+  const rad = (field.headingDeg * Math.PI) / 180;
+  const aimM = aimPastThresholdM(field);
+  const thresholdX = field.x - Math.sin(rad) * (field.lengthM / 2);
+  const thresholdZ = field.z + Math.cos(rad) * (field.lengthM / 2);
+  let slope = Math.tan((APPROACH_GATE.glideDeg * Math.PI) / 180);
+  for (let back = 25; back <= 3500; back += 25) {
+    const groundM = world.groundAt(thresholdX - Math.sin(rad) * back, thresholdZ + Math.cos(rad) * back).heightM;
+    slope = Math.max(slope, (groundM + 14 - field.elevationM) / (back + aimM));
+  }
+  const deg = (Math.atan(slope) * 180) / Math.PI;
+  world.glideDegById.set(field.id, deg);
+  return deg;
 }
 
 function markerSpec(world, target) {

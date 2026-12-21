@@ -18,8 +18,13 @@ The one rule: **the ash spreads every minute; fly the sortie and land before you
 - 5 decisions that the sortie puts to you in the air, with their cost in fuel, time and pay
 - 6 airstrips that close one by one as the plume grows through 5 stages
 - throttle discipline and turn discipline that multiply the pay; 30 medals; 60 radio lines
-- a chase view and a cockpit view, eight lit instruments, an island map, and a debrief that reads
-  every landing and crash back as what happened
+- a chase view, a cockpit view and a flyby view, eight lit instruments, an island map, and a debrief
+  that reads every landing and crash back as what happened
+- approach slope lights that turn red or white with your real glide angle, a flight path marker that
+  shows where the wheels will meet the strip, and the glide path read out on the AHEAD tag
+- sound made from the flight itself (engine, propeller, wind, stall horn, wheels, touchdown, height
+  calls on short final), synthesised in the browser with no audio files
+- keyboard, or a gamepad with analogue sticks and triggers
 
 ## Run it
 
@@ -42,20 +47,27 @@ Node 22.18 or later, and a desktop browser. Nothing is installed and nothing is 
 | B | wheel brakes |
 | Space | drop a crate |
 | 1 / 2 | take a decision |
-| C | chase view / cockpit view |
+| C | chase view / cockpit view / flyby view |
 | T | hand the aircraft to the autopilot, or take it back |
+| M | sound on / off |
 | P, R, Esc | pause, retry, back to the hangar |
+
+A standard gamepad flies it too: left stick pitch and roll, right stick (or LB / RB) rudder, RT / LT
+throttle, d-pad down / up flaps, B brakes, A drop, X / Y decide, Back view, Start pause. On the screens
+the d-pad is the arrows, A is Enter and B is Escape. The control strip names whichever is in your hands.
 
 ## How it is laid out
 
 - `game/index.html` loads `game/src/main.js`, which imports one file for each thing a flight game has
   to be, in this order, and then assembles the game:
-  - `game/src/1-complete-flight-game/`: chase and cockpit view, recognisable terrain, the lit instrument
-    panel, runway and target rings, altitude, speed and heading on the HUD
+  - `game/src/1-complete-flight-game/`: chase, cockpit and flyby view, recognisable terrain, the lit
+    instrument panel, runway, approach slope lights and target rings, altitude, speed and heading on the
+    HUD, the flight path marker
   - `game/src/2-fun-and-depth/`: throttle discipline, turn discipline, missions with different goals,
     fuel planning, damage that changes handling, the sortie's decisions, the ash plume clock
   - `game/src/3-feel-and-polish/`: the flight model, controls that answer at every speed, a camera that
-    never fights the pilot, landings and crashes read back as what happened
+    never fights the pilot, landings and crashes read back as what happened, sound that comes from the
+    flight, gamepad sticks that fly it smoothly
   - `game/src/4-look-and-originality/`: terrain and sky in one style, an aircraft that looks built,
     instruments that are flown rather than drawn
 - `game/src/content/`: one file per sortie, goal kind, decision, aircraft, refit, failure, airstrip,

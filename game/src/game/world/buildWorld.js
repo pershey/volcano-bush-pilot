@@ -4,7 +4,8 @@
 // and the ash plume are re-styled for each sortie's hour and plume stage.
 import * as THREE from '../../../vendor/three.module.min.js';
 import { KALDERRA, registerFlatPad, sampleGround, terrainHeightAt, buildTerrainMesh, buildRiverRibbon, buildWaterSheets } from '../../1-complete-flight-game/recognisableTerrain.js';
-import { buildRunway, runwayRelative } from '../../1-complete-flight-game/runwayAndTargetRings.js';
+import { buildRunway, runwayRelative, lightApproachSlope } from '../../1-complete-flight-game/runwayAndTargetRings.js';
+import { glidePathDegFor } from './targetMarkers.js';
 import { KALDERRA_PALETTE, styleForSortie, buildSkyDome, lightSceneInStyle, buildAshPlume, shapeAshPlume } from '../../4-look-and-originality/terrainAndSkyInOneStyle.js';
 import { buildScenery, animateScenery } from './buildScenery.js';
 
@@ -79,6 +80,18 @@ export function animateWorld(world, clock, camera, timeSec) {
   for (let i = 0; i < world.runways.length; i++) {
     const sock = world.runways[i].userData.windSock;
     if (sock && world.windDeg !== undefined) sock.rotation.y = ((world.fields[i].headingDeg - world.windDeg + 180) * Math.PI) / 180;
+  }
+  lightApproachSlopes(world, camera.position);
+}
+
+/**
+ * Light every strip's slope lights for one eye point. The world lights them from the camera; in flight
+ * the HUD lights them again from the aircraft's wheels, so the lamps and the HUD's glide path line agree.
+ */
+export function lightApproachSlopes(world, eye) {
+  for (let i = 0; i < world.runways.length; i++) {
+    const field = world.fields[i];
+    lightApproachSlope(world.runways[i], field, eye.x, eye.y, eye.z, glidePathDegFor(world, field));
   }
 }
 

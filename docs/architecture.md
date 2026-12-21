@@ -8,13 +8,22 @@ closes.** Everything below exists to make that rule a flight game with decisions
 `game/index.html` loads `game/src/main.js`. `main.js` imports, in this order, one file per phrase of what
 a flight game has to be, and then the assembly:
 
-1. `1-complete-flight-game/`: `chaseAndCockpitView`, `recognisableTerrain`, `litInstrumentPanel`,
-   `runwayAndTargetRings`, `altitudeSpeedHeadingHud`
+1. `1-complete-flight-game/`: `chaseAndCockpitView` (chase, cockpit and flyby), `recognisableTerrain`,
+   `litInstrumentPanel`, `runwayAndTargetRings` (with the approach slope lights and the glide path
+   reading), `altitudeSpeedHeadingHud`, `flightPathMarker`
 2. `2-fun-and-depth/`: `ashPlumeClock`, `throttleDiscipline`, `turnDiscipline`,
    `missionsWithDifferentGoals`, `fuelPlanning`, `damageThatChangesHandling`, `sortieDecisions`,
    `weatherFronts`
 3. `3-feel-and-polish/`: `controlsAnswerAtEverySpeed`, `cameraNeverFightsThePilot`,
-   `landingsReadAsWhatHappened`, `crashesReadAsWhatHappened`, `flightModel`
+   `landingsReadAsWhatHappened`, `crashesReadAsWhatHappened`, `soundComesFromTheFlight`,
+   `gamepadSticksFlyItSmoothly`, `flightModel`
+
+Sound and the gamepad only read. `soundComesFromTheFlight` turns the flight state and the run's events
+into numbers for each voice, and `game/sound/flightSynth.js` plays them with the browser's own audio
+nodes (no audio files; the context is created on the first real key or pointer press, and M mutes it).
+`gamepadSticksFlyItSmoothly` shapes a standard pad's sticks and triggers, `game/flight/pilotInput.js`
+merges them with the keys, and `game/screens/padOnScreens.js` lets the pad work the screens. Neither
+changes the simulation: the autopilot's flights are the same with or without them.
 4. `4-look-and-originality/`: `terrainAndSkyInOneStyle`, `aircraftThatLooksBuilt`,
    `instrumentsFlownNotDrawn`
 5. `game/assembleGame.js`, which imports everything else (content, world, HUD panels, screens).

@@ -4,8 +4,9 @@
 import { viewPose } from './1-complete-flight-game/chaseAndCockpitView.js';
 import { buildTerrainMesh } from './1-complete-flight-game/recognisableTerrain.js';
 import { drawLitInstrumentPanel } from './1-complete-flight-game/litInstrumentPanel.js';
-import { buildRunway, buildTargetRing } from './1-complete-flight-game/runwayAndTargetRings.js';
+import { buildRunway, buildTargetRing, glidePathReading } from './1-complete-flight-game/runwayAndTargetRings.js';
 import { buildAltitudeSpeedHeadingHud } from './1-complete-flight-game/altitudeSpeedHeadingHud.js';
+import { touchdownPrediction } from './1-complete-flight-game/flightPathMarker.js';
 import { judgeThrottleDiscipline } from './2-fun-and-depth/throttleDiscipline.js';
 import { judgeTurnDiscipline } from './2-fun-and-depth/turnDiscipline.js';
 import { startMissionWithDifferentGoals } from './2-fun-and-depth/missionsWithDifferentGoals.js';
@@ -18,6 +19,8 @@ import { answerControls } from './3-feel-and-polish/controlsAnswerAtEverySpeed.j
 import { followWithoutFighting } from './3-feel-and-polish/cameraNeverFightsThePilot.js';
 import { readLanding } from './3-feel-and-polish/landingsReadAsWhatHappened.js';
 import { readCrash } from './3-feel-and-polish/crashesReadAsWhatHappened.js';
+import { soundFromFlight } from './3-feel-and-polish/soundComesFromTheFlight.js';
+import { readGamepad } from './3-feel-and-polish/gamepadSticksFlyItSmoothly.js';
 import { styleForSortie } from './4-look-and-originality/terrainAndSkyInOneStyle.js';
 import { buildAirframe } from './4-look-and-originality/aircraftThatLooksBuilt.js';
 import { flyInstruments } from './4-look-and-originality/instrumentsFlownNotDrawn.js';
@@ -27,9 +30,9 @@ import { runShotScene } from './game/shots/shotScenes.js';
 import { runAutoplay } from './game/autoplay.js';
 
 const PILLARS = {
-  'a complete flight game': { viewPose, buildTerrainMesh, drawLitInstrumentPanel, buildRunway, buildTargetRing, buildAltitudeSpeedHeadingHud },
+  'a complete flight game': { viewPose, buildTerrainMesh, drawLitInstrumentPanel, buildRunway, buildTargetRing, glidePathReading, buildAltitudeSpeedHeadingHud, touchdownPrediction },
   'fun and depth': { judgeThrottleDiscipline, judgeTurnDiscipline, startMissionWithDifferentGoals, planFuel, watchDamageThatChangesHandling, openSortieDecisions, startAshPlumeClock, startWeatherFront },
-  'feel and polish': { answerControls, followWithoutFighting, readLanding, readCrash, stepFlight },
+  'feel and polish': { answerControls, followWithoutFighting, readLanding, readCrash, soundFromFlight, readGamepad, stepFlight },
   'look and originality': { styleForSortie, buildAirframe, flyInstruments },
 };
 
