@@ -6,7 +6,8 @@ import * as THREE from '../../../vendor/three.module.min.js';
 import { aheadTag, glidePathReading } from '../../1-complete-flight-game/runwayAndTargetRings.js';
 import { el, setText, setClass } from './dom.js';
 
-const OPEN_AREA = { left: 330, right: 950, top: 196, bottom: 520 };
+// Below the speed, heading and altitude readout and above the radio caption, clear of the corner panels.
+const OPEN_AREA = { left: 330, right: 950, top: 232, bottom: 520 };
 const POINT = new THREE.Vector3();
 // The glide path line shows inside this distance from the aim point.
 const GLIDE_LINE_M = 6000;

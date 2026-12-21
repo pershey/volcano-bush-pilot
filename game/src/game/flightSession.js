@@ -17,6 +17,7 @@ import { orbitCamera } from './stageView.js';
 import { castShadowsFrom } from './world/sunShadows.js';
 import { dressSkyForFront } from './world/weatherSky.js';
 import { createFlightEffects, resetFlightEffects, animateFlightEffects } from './world/flightEffects.js';
+import { buildCockpitInterior, showCockpitInterior } from './world/cockpitInterior.js';
 import { playFlightSound, hushFlightSound } from './sound/flightSynth.js';
 
 const HOLD_AFTER_END_SEC = 3.2;
@@ -47,6 +48,7 @@ export function beginSession(session, sortieId, options = {}) {
   session.airframe = buildAirframe(session.run.aircraft);
   world.scene.add(session.airframe);
   castShadowsFrom(session.airframe);
+  session.cockpit = buildCockpitInterior(session.run.aircraft, session.airframe);
   resetFlightEffects(session.effects, session.run, session.airframe);
   session.autopilot = createAutopilot();
   session.autopilotOn = Boolean(options.autopilot);
@@ -109,6 +111,7 @@ export function simulateSession(session, seconds, stepSec = 1 / 60) {
 export function drawSession(session, dt, timeSec) {
   const { run, world, view } = session;
   if (!session.wreck) animateAirframe(session.airframe, run.flight, run.stick, timeSec, session.viewId === 'cockpit');
+  showCockpitInterior(session.cockpit, run, session.viewId === 'cockpit' && !session.wreck, timeSec);
   session.pose = viewPose(session.viewId, run.flight, session.pose);
   session.pose.shake = Math.max(run.stick.buffet ?? 0, run.flight.mods.vibration ?? 0) * (run.flight.onGround ? 0.4 : 1);
   followWithoutFighting(session.rig, session.pose, run.flight, run.env, dt);

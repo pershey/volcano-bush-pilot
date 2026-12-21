@@ -1,7 +1,7 @@
 // The MISSION panel: which sortie this is, every stage with the kind of goal it asks for, and the live
 // checklist of the stage being flown. A sortie mixes goals of different kinds, and this panel is where
 // the pilot sees them side by side: a climb, a pick-up, a run of gates, a landing.
-import { missionChecklist } from '../../2-fun-and-depth/missionsWithDifferentGoals.js';
+import { missionChecklist } from '../../2-fun-and-depth/12MissionsWith9DifferentGoals.js';
 import { el, setText, setClass, panel, rows } from './dom.js';
 
 const MARK = { done: '\u2713', active: '\u25b6', todo: '\u00b7' };
@@ -10,6 +10,8 @@ const MARK = { done: '\u2713', active: '\u25b6', todo: '\u00b7' };
 export function buildMissionPanel(parent, sortieCount, goalKindCount) {
   const { board, head } = panel(parent, 'hud-mission', 'MISSION');
   const sortie = el('div', 'hud-mission-sortie', '', board);
+  // The stages already flown fold into one line; the stage being flown and the ones after it keep a row each.
+  const doneLine = el('div', 'hud-stage done hud-stage-folded', '', board);
   const stageList = el('div', '', null, board);
   const stageRows = rows(stageList, (root) => {
     const row = el('div', 'hud-stage', null, root);
@@ -23,9 +25,13 @@ export function buildMissionPanel(parent, sortieCount, goalKindCount) {
     const stages = missionChecklist(run.mission, run);
     setText(head, `MISSION \u00b7 SORTIE ${run.sortie.order} OF ${sortieCount}`);
     setText(sortie, run.sortie.title);
-    const shown = stageRows(stages.length);
+    const done = stages.filter((stage) => stage.status === 'done');
+    const open = stages.filter((stage) => stage.status !== 'done');
+    setText(doneLine, done.length > 0 ? `${MARK.done} ${done.map((stage) => String(stage.goalName).toUpperCase()).join(' \u00b7 ')}` : '');
+    doneLine.style.display = done.length > 0 ? '' : 'none';
+    const shown = stageRows(open.length);
     let active = null;
-    stages.forEach((stage, index) => {
+    open.forEach((stage, index) => {
       const row = shown[index];
       setClass(row.root, `hud-stage ${stage.status}`);
       setText(row.mark, MARK[stage.status] ?? MARK.todo);

@@ -9,12 +9,12 @@ import { buildAltitudeSpeedHeadingHud } from './1-complete-flight-game/altitudeS
 import { touchdownPrediction } from './1-complete-flight-game/flightPathMarker.js';
 import { judgeThrottleDiscipline } from './2-fun-and-depth/throttleDiscipline.js';
 import { judgeTurnDiscipline } from './2-fun-and-depth/turnDiscipline.js';
-import { startMissionWithDifferentGoals } from './2-fun-and-depth/missionsWithDifferentGoals.js';
+import { startMissionWithDifferentGoals } from './2-fun-and-depth/12MissionsWith9DifferentGoals.js';
 import { planFuel } from './2-fun-and-depth/fuelPlanning.js';
-import { watchDamageThatChangesHandling } from './2-fun-and-depth/damageThatChangesHandling.js';
-import { openSortieDecisions } from './2-fun-and-depth/sortieDecisions.js';
-import { startAshPlumeClock } from './2-fun-and-depth/ashPlumeClock.js';
-import { startWeatherFront } from './2-fun-and-depth/weatherFronts.js';
+import { watchDamageThatChangesHandling } from './2-fun-and-depth/16DamageFailuresOn10PartsChangeHandling.js';
+import { openSortieDecisions } from './2-fun-and-depth/5SortieDecisionsWithACost.js';
+import { startAshPlumeClock } from './2-fun-and-depth/ashPlumeClockCloses6Airstrips.js';
+import { startWeatherFront } from './2-fun-and-depth/5WeatherFrontsMake60Flights.js';
 import { answerControls } from './3-feel-and-polish/controlsAnswerAtEverySpeed.js';
 import { followWithoutFighting } from './3-feel-and-polish/cameraNeverFightsThePilot.js';
 import { readLanding } from './3-feel-and-polish/landingsReadAsWhatHappened.js';

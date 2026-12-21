@@ -4,7 +4,7 @@
 // minute and a half: tight enough that the clock is always in the pilot's eye, loose enough for one
 // go-around.
 import { KT } from '../../3-feel-and-polish/flightModel.js';
-import { closesInSec, advanceAshClock } from '../../2-fun-and-depth/ashPlumeClock.js';
+import { closesInSec, advanceAshClock } from '../../2-fun-and-depth/ashPlumeClockCloses6Airstrips.js';
 
 // The time terms are fitted to what the autopilot really takes: a take-off roll and climb-out, a
 // circuit and landing on each strip, and a backtrack on a short strip before taking off from it again.

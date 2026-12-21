@@ -1,7 +1,7 @@
-// The two boards in the bottom corners. Left: the radio, with who is speaking and what they said, over a
-// block of warning lamps (stall, over-speed, ash, low fuel, engine, strip closing). Right: how the
-// aircraft is answering right now: throttle, flaps and brake, how much of the cruise control response
-// the pilot has at this speed, and what the camera is doing.
+// The pieces around the lit instrument row. Above it: the radio as a one-line caption (who is speaking and
+// what they said) and the warning lamps in one row (stall, over-speed, ash, low fuel, engine, strip
+// closing). In the bottom right corner: how the aircraft is answering right now: how much of the cruise
+// control response the pilot has at this speed, the throttle, flaps and brake, and what the camera is doing.
 import { controlResponsePct } from '../../3-feel-and-polish/controlsAnswerAtEverySpeed.js';
 import { CAMERA_RULES } from '../../3-feel-and-polish/cameraNeverFightsThePilot.js';
 import { latestRadio } from '../flight/radioOperator.js';
@@ -16,12 +16,13 @@ const LAMPS = [
   { id: 'closing', text: 'CLOSING', bad: true },
 ];
 
-/** Build the radio and warning lamps; returns update(run, readings). */
+/** Build the radio caption and the row of warning lamps; returns update(run, readings). */
 export function buildRadioBoard(parent) {
-  const { board } = panel(parent, 'hud-corner left', 'RADIO');
-  const who = el('div', 'hud-radio-who', '', board);
-  const text = el('div', 'hud-radio-text', '', board);
-  const grid = el('div', 'hud-lamps', null, board);
+  const caption = el('div', 'hud-radio', null, parent);
+  el('span', 'hud-radio-tag', 'RADIO', caption);
+  const who = el('span', 'hud-radio-who', '', caption);
+  const text = el('span', 'hud-radio-text', '', caption);
+  const grid = el('div', 'hud-lamps', null, parent);
   const lamps = LAMPS.map((lamp) => ({ ...lamp, node: el('div', 'hud-lamp', lamp.text, grid) }));
 
   return (run, readings) => {
@@ -42,14 +43,13 @@ export function buildRadioBoard(parent) {
 
 /** Build the control feel board; returns update(run, viewName). */
 export function buildFeelBoard(parent) {
-  const { board } = panel(parent, 'hud-corner right', 'CONTROLS ANSWER');
+  const { board } = panel(parent, 'hud-corner right hud-feel', 'CONTROLS ANSWER');
   const answer = row(board, 'RESPONSE');
   const answerBar = bar(board);
   const throttle = row(board, 'THROTTLE');
   const throttleBar = bar(board);
   const flaps = row(board, 'FLAP \u00b7 BRK');
   const view = row(board, 'CAMERA');
-  const camera = row(board, 'FOLLOWS IN');
 
   return (run, viewName) => {
     const pct = controlResponsePct(run.flight);
@@ -60,8 +60,10 @@ export function buildFeelBoard(parent) {
     throttleBar(run.stick.throttle, run.throttle.grade === 'bad' ? 'bad' : '');
     const flapWord = run.flight.mods.flapsJam ? 'JAM' : run.flight.flaps < 0.05 ? 'UP' : run.flight.flaps < 0.75 ? 'HALF' : 'FULL';
     setText(flaps, `${flapWord} \u00b7 ${run.stick.brake > 0 ? 'ON' : 'OFF'}`);
+    // The camera's name; how far behind the aircraft it follows rides on the row's tooltip.
     setText(view, viewName.replace(' VIEW', ''));
-    setText(camera, `${CAMERA_RULES.chaseLagSec} S`);
+    const lag = `Follows ${CAMERA_RULES.chaseLagSec} s behind`;
+    if (view.title !== lag) view.title = lag;
   };
 }
 

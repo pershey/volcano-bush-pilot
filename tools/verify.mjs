@@ -7,12 +7,13 @@
 // (c) dossier.json <= 1,572,864 bytes
 // (d) game/: <= 993 files and directories, <= 48 MiB; source file count and bytes
 // (e) game/ JS: relative imports resolve to real files; no http://, https:// or // references
+// (f) the numbers in the file names under game/src/2-fun-and-depth/ equal the sizes of the content lists
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, posix, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const gameDir = join(repo, 'game');
@@ -283,8 +284,36 @@ function checkReferences(tree) {
   record(external.length === 0, 'no external URLs', external.length ? external.slice(0, 10).join('; ') : 'none in strings');
 }
 
+// ---------------------------------------------------------------------------------------------- (f)
+// The files under 2-fun-and-depth/ carry numbers in their names. Each number must be the size of the
+// content list that file runs, counted here from the lists themselves.
+async function checkNamedCounts() {
+  const load = async (rel, name) => (await import(pathToFileURL(join(gameDir, 'src', rel)).href))[name];
+  const size = async (dir, name) => (await load(`content/${dir}/index.js`, name)).length;
+  const sorties = await size('sorties', 'SORTIES');
+  const fronts = await size('fronts', 'FRONTS');
+  const parts = (readFileSync(join(gameDir, 'src/2-fun-and-depth/16DamageFailuresOn10PartsChangeHandling.js'), 'utf8').match(/AIRFRAME_PARTS = \[([^\]]*)\]/)?.[1] ?? '').split(',').filter((s) => s.trim()).length;
+  const expected = {
+    '12MissionsWith9DifferentGoals.js': [sorties, await size('goals', 'GOALS')],
+    '5SortieDecisionsWithACost.js': [await size('decisions', 'DECISIONS')],
+    'ashPlumeClockCloses6Airstrips.js': [await size('airfields', 'AIRFIELDS')],
+    '5WeatherFrontsMake60Flights.js': [fronts, sorties * fronts],
+    '16DamageFailuresOn10PartsChangeHandling.js': [await size('failures', 'FAILURES'), parts],
+  };
+  const wrong = [];
+  let named = 0;
+  for (const file of readdirSync(join(gameDir, 'src/2-fun-and-depth'))) {
+    const inName = (file.match(/\d+/g) ?? []).map(Number);
+    if (inName.length === 0) continue;
+    named++;
+    const counted = expected[file];
+    if (!counted || counted.join() !== inName.join()) wrong.push(`${file}: lists say ${counted ? counted.join(', ') : 'nothing'}`);
+  }
+  record(wrong.length === 0 && named === Object.keys(expected).length, 'numbers in file names match the content lists', wrong.length ? wrong.join('; ') : `${named} file name(s) checked against content/`);
+}
+
 // ----------------------------------------------------------------------------------------------
-function main() {
+async function main() {
   const out = checkDeterminism();
   checkScreenshots();
   checkDossier(out);
@@ -294,6 +323,7 @@ function main() {
     const tree = walk(gameDir);
     checkGameTree(tree);
     checkReferences(tree);
+    await checkNamedCounts();
   }
   const shown = notes.slice(0, 20);
   for (const n of shown) console.log(`NOTE  ${n}`);
@@ -305,9 +335,7 @@ function main() {
   if (fails > 0) process.exitCode = 1;
 }
 
-try {
-  main();
-} catch (err) {
+main().catch((err) => {
   console.error(`verify: ${err.stack ?? err.message}`);
   process.exitCode = 1;
-}
+});

@@ -21,6 +21,7 @@ export const SHOT_SCENES = {
       fromStage: 3,
       finalM: 4200,
       autopilot: true,
+      view: 'quarter',
       front: 'varn-fall-wind',
       carry: { fuelL: 24, closesInSec: 185, flownSec: 742, cargoKg: 410, failures: ['ash-choked-intake', 'wrinkled-left-wing', 'cracked-gear-leg'] },
     });

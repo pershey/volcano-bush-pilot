@@ -4,7 +4,7 @@
 // Names come from game.content; a missing GOALS or DECISIONS list falls back to the kind ids.
 // Left and right pick the weather front, Enter flies the sortie in it, Escape goes back to the hangar.
 import { resolveSpec } from '../flight/refitWorkshop.js';
-import { startWeatherFront, windLine } from '../../2-fun-and-depth/weatherFronts.js';
+import { startWeatherFront, windLine } from '../../2-fun-and-depth/5WeatherFrontsMake60Flights.js';
 import { fittedRefits } from '../progress/saveSlots.js';
 
 function el(tag, className, text) {

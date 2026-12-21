@@ -1,12 +1,15 @@
 // The flight HUD, assembled. One call builds every panel on the 1280 x 800 stage and one call a frame
-// refreshes them all from the run: the rule, the mission, the ash clock, the island map, altitude speed
+// refreshes them all from the run. The panels sit small in the corners and leave the view open: the rule
+// as a headline over the sky, the mission and the ash clock top left, fuel, damage, the decision and the
+// disciplines top right, the island map, the lit instrument row and the controls board along the bottom.
+// In order: the rule, the mission, the ash clock, the island map, altitude speed
 // and heading, the AHEAD tag and the flight path marker, fuel, damage, the decision, the two disciplines, the lit instrument row,
 // the corner boards, the control strip and the content band. The instruments are flown first and the
 // numbers on the HUD are read off them, so a needle and its number always agree.
 import { buildAltitudeSpeedHeadingHud } from '../../1-complete-flight-game/altitudeSpeedHeadingHud.js';
 import { createLitInstrumentPanel, drawLitInstrumentPanel } from '../../1-complete-flight-game/litInstrumentPanel.js';
 import { createFlownInstruments, flyInstruments } from '../../4-look-and-originality/instrumentsFlownNotDrawn.js';
-import { ASH_RULE, ASH_WIN, ASH_LOSE } from '../../2-fun-and-depth/ashPlumeClock.js';
+import { ASH_RULE, ASH_WIN, ASH_LOSE } from '../../2-fun-and-depth/ashPlumeClockCloses6Airstrips.js';
 import { viewName } from '../../1-complete-flight-game/chaseAndCockpitView.js';
 import { createIslandMap, drawIslandMap } from './islandMap.js';
 import { buildMissionPanel } from './missionPanel.js';
@@ -32,7 +35,12 @@ export function buildFlightHud(root, game, world) {
   const rule = el('div', 'hud-rule', null, root);
   el('div', 'hud-rule-name', game.name, rule);
   const ruleLines = el('div', 'hud-rule-lines', null, rule);
-  el('div', 'hud-rule-text', ASH_RULE, ruleLines);
+  // The rule is one string; its first sentence is the headline over the view and the rest reads under it.
+  // The space stays at the end of the headline so the element's text is still the rule word for word.
+  const ruleText = el('div', 'hud-rule-text', null, ruleLines);
+  const cut = ASH_RULE.indexOf('. ') + 2;
+  el('span', 'hud-rule-head', cut > 1 ? ASH_RULE.slice(0, cut) : ASH_RULE, ruleText);
+  if (cut > 1) el('span', 'hud-rule-then', ASH_RULE.slice(cut), ruleText);
   const ends = el('div', 'hud-rule-ends', null, ruleLines);
   const win = el('div', '', null, ends);
   el('b', '', 'WIN ', win);
@@ -49,7 +57,8 @@ export function buildFlightHud(root, game, world) {
   const right = el('div', 'hud-right', null, root);
   const updateMission = buildMissionPanel(left, game.content.SORTIES.length, game.content.GOALS.length);
   const updateAshClock = buildAshClockPanel(left);
-  const mapPanel = panel(left, 'hud-map', `${world.island.name.toUpperCase()} \u00b7 ISLAND MAP`);
+  const mapPanel = panel(root, 'hud-map', 'ISLAND MAP');
+  mapPanel.board.title = `${world.island.name} island map`;
   const mapCanvas = el('canvas', '', null, mapPanel.board);
   const updateFuel = buildFuelPanel(right);
   const updateDamage = buildDamagePanel(right);
@@ -92,6 +101,9 @@ export function buildFlightHud(root, game, world) {
       paused.hidden = !on;
     },
     update(run, camera, view, gate, dt, timeSec) {
+      // The view is written on the root so the stylesheet can fold the HUD further in the cockpit.
+      const viewId = String(view ?? 'chase');
+      if (root.dataset.view !== viewId) root.dataset.view = viewId;
       if (!map) map = createIslandMap(mapCanvas, world, game.content.PLACES);
       if (flownFor !== run) {
         flown = createFlownInstruments(run.spec);

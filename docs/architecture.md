@@ -8,12 +8,15 @@ closes.** Everything below exists to make that rule a flight game with decisions
 `game/index.html` loads `game/src/main.js`. `main.js` imports, in this order, one file per phrase of what
 a flight game has to be, and then the assembly:
 
-1. `1-complete-flight-game/`: `chaseAndCockpitView` (chase, cockpit and flyby), `recognisableTerrain`,
-   `litInstrumentPanel`, `runwayAndTargetRings` (with the approach slope lights and the glide path
-   reading), `altitudeSpeedHeadingHud`, `flightPathMarker`
-2. `2-fun-and-depth/`: `ashPlumeClock`, `throttleDiscipline`, `turnDiscipline`,
-   `missionsWithDifferentGoals`, `fuelPlanning`, `damageThatChangesHandling`, `sortieDecisions`,
-   `weatherFronts`
+1. `1-complete-flight-game/`: `chaseAndCockpitView` (chase, cockpit, flyby and quarter),
+   `recognisableTerrain`, `litInstrumentPanel`, `runwayAndTargetRings` (with the approach slope lights
+   and the glide path reading), `altitudeSpeedHeadingHud`, `flightPathMarker`
+2. `2-fun-and-depth/`: `throttleDiscipline`, `turnDiscipline`, `12MissionsWith9DifferentGoals`,
+   `fuelPlanning`, `16DamageFailuresOn10PartsChangeHandling`, `5SortieDecisionsWithACost`,
+   `ashPlumeClockCloses6Airstrips`, `5WeatherFrontsMake60Flights`. The numbers in these names are
+   the sizes of the content lists they run (`content/sorties`, `goals`, `failures`, `decisions`,
+   `airfields`, `fronts`) and of `AIRFRAME_PARTS`; `tools/verify.mjs` fails if a name and its list
+   disagree
 3. `3-feel-and-polish/`: `controlsAnswerAtEverySpeed`, `cameraNeverFightsThePilot`,
    `landingsReadAsWhatHappened`, `crashesReadAsWhatHappened`, `soundComesFromTheFlight`,
    `gamepadSticksFlyItSmoothly`, `flightModel`
@@ -34,7 +37,13 @@ and the blown dust from the `sky` block of the front being flown and drifts them
 itself, in a small shadow box that follows the aircraft along the sun's ray. `game/world/flightEffects.js`
 draws what the flight leaves behind from the run's state and events: smoke from a damaged engine, tyre
 smoke at touchdown, dust on a rough strip, wingtip trails under load, ash streaming past inside the
-plume. None of the three writes to the run.
+plume. `game/world/cockpitInterior.js` builds what the pilot sees from the seat in the cockpit view: the
+windscreen frame, the glareshield, the painted nose, a stick that moves with pitch and roll and a throttle
+knob that moves with the throttle; it is shown in the cockpit view only. None of the four writes to the run.
+
+The flight HUD (`game/hud/` and `styles/hud.css`) keeps the middle of the picture for the aircraft and the
+runway: the rule is a headline over the sky, speed, heading and altitude sit in three plates under it, and
+the panels are two narrow columns in the top corners with the map and the instrument row along the bottom.
 
 **Rule for the files in folders 1 to 4:** they import the vendored `../../vendor/three.module.min.js` or
 nothing at all, never another file of ours. Whatever they need (the palette, the ground sampler, the
@@ -62,16 +71,16 @@ run = {
                                //   throttle, throttleSet, brake, drop (true on the frame the drop key goes down),
                                //   choose (0 or 1 on the frame a decision key goes down, else null) }
   env: { wind /* THREE.Vector3, m/s, rewritten every fixed step by the front */, groundAt(x, z) },
-  weather,                     // weatherFronts: { id, name, payMul, state, read { frontId, frontName, payMul,
+  weather,                     // weather front: { id, name, payMul, state, read { frontId, frontName, payMul,
                                //   fromDeg, kt, steadyKt, gustKt, gustPeakKt, gustLevel, gustPeriodSec, sinkFpm,
                                //   runwayHeadingDeg, headwindKt, crosswindKt, crossFrom, line } }
   world,                       // see below
-  clock,                       // ashPlumeClock: { stage, elapsedSec, footprint { x, z, radiusM }, ceilingM }
+  clock,                       // ash plume clock: { stage, elapsedSec, footprint { x, z, radiusM }, ceilingM }
   ash: { inside, edgeDistM /* + outside, - inside */, density, exposureSec },
   fuel,                        // fuelPlanning.planFuel(...) result, refreshed every frame
-  damage,                      // damageThatChangesHandling state
+  damage,                      // damage state (16DamageFailuresOn10PartsChangeHandling)
   throttle, turn,              // throttleDiscipline and turnDiscipline states
-  mission, desk,               // missionsWithDifferentGoals and sortieDecisions states
+  mission, desk,               // the mission's stages and the decision desk
   record,                      // flight record: the stats listed under Medals in content-format.md
   radio,                       // radio operator state: radio.log = [{ speaker, text, atSec }]
   cargoKg, payKr, payNotes,    // payKr starts at sortie.payKr; decisions and results change it; payNotes = [text]
@@ -119,7 +128,7 @@ inside the ash edge: `minAltM`, `maxAltM`), `pass` (fly low along a line), `poin
 `status` is `next`, `later` or `done`. The first target with status `next` is what the HUD's AHEAD tag,
 the map and the autopilot use. Hints the autopilot reads: `maxKt`, `maxAglM`, `altM`, `fieldId`.
 
-`2-fun-and-depth/missionsWithDifferentGoals.js` runs a sortie's stages in order with a registry passed in:
+`2-fun-and-depth/12MissionsWith9DifferentGoals.js` runs a sortie's stages in order with a registry passed in:
 `startMissionWithDifferentGoals(sortie, goalsByKind, run, fromStage = 0)`, `stepMission(mission, run, dt)`,
 `missionTargets(mission, run)`, `missionChecklist(mission, run)` (every stage: `{ title, goalName, status,
 lines }`), `missionLandingField(mission)` (the id of the strip the sortie now ends on),
@@ -135,7 +144,7 @@ lines }`), `missionLandingField(mission)` (the id of the strip the sortie now en
   autoPick(run, params) -> 0 | 1 }
 ```
 
-`2-fun-and-depth/sortieDecisions.js`: `openSortieDecisions(sortie, decisionsByKind)`,
+`2-fun-and-depth/5SortieDecisionsWithACost.js`: `openSortieDecisions(sortie, decisionsByKind)`,
 `watchDecisions(desk, run, dt)`, `takeDecision(desk, run, index)`; `desk.open` is `null` or `{ kind, title,
 question, options, secondsLeft }`, `desk.taken = [{ kind, label, atSec }]`. Keys 1 and 2 choose.
 

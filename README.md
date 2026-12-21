@@ -18,7 +18,7 @@ The one rule: **the ash spreads every minute; fly the sortie and land before you
 - 5 decisions that the sortie puts to you in the air, with their cost in fuel, time and pay
 - 6 airstrips that close one by one as the plume grows through 5 stages
 - throttle discipline and turn discipline that multiply the pay; 30 medals; 60 radio lines
-- a chase view, a cockpit view and a flyby view, eight lit instruments, an island map, and a debrief
+- a chase view, a cockpit view, a flyby view and a quarter view, eight lit instruments, an island map, and a debrief
   that reads every landing and crash back as what happened
 - approach slope lights that turn red or white with your real glide angle, a flight path marker that
   shows where the wheels will meet the strip, and the glide path read out on the AHEAD tag
@@ -49,7 +49,7 @@ Node 22.18 or later, and a desktop browser. Nothing is installed and nothing is 
 | B | wheel brakes |
 | Space | drop a crate |
 | 1 / 2 | take a decision |
-| C | chase view / cockpit view / flyby view |
+| C | chase view / cockpit view / flyby view / quarter view |
 | T | hand the aircraft to the autopilot, or take it back |
 | M | sound on / off |
 | P, R, Esc | pause, retry, back to the hangar |

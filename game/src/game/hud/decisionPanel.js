@@ -2,7 +2,7 @@
 // countdown, the two options on keys 1 and 2, and what each one costs in fuel, time and pay, computed
 // from the flight as it stands. Between decisions the panel shows what was chosen and what may come.
 import { el, setText, setClass, panel } from './dom.js';
-import { formatClock } from '../../2-fun-and-depth/ashPlumeClock.js';
+import { formatClock } from '../../2-fun-and-depth/ashPlumeClockCloses6Airstrips.js';
 
 /** Build the panel; returns update(run). */
 export function buildDecisionPanel(parent, decisionsByKind) {

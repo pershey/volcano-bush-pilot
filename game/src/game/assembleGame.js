@@ -16,7 +16,7 @@ import { showHangarScreen } from './screens/hangarScreen.js';
 import { showBriefingScreen } from './screens/briefingScreen.js';
 import { showDebriefScreen } from './screens/debriefScreen.js';
 import { pressScreenKeysFromPad } from './screens/padOnScreens.js';
-import { ASH_RULE, ASH_WIN, ASH_LOSE, startAshPlumeClock, advanceAshClock } from '../2-fun-and-depth/ashPlumeClock.js';
+import { ASH_RULE, ASH_WIN, ASH_LOSE, startAshPlumeClock, advanceAshClock } from '../2-fun-and-depth/ashPlumeClockCloses6Airstrips.js';
 
 /** Build everything on the page's elements and start the loop. Returns the game object. */
 export function assembleGame(page) {

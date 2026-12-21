@@ -5,8 +5,8 @@
 // the autopilot key to watch how a stage is meant to be flown.
 import { runwayRelative } from '../../1-complete-flight-game/runwayAndTargetRings.js';
 import { KT } from '../../3-feel-and-polish/flightModel.js';
-import { suggestedChoice } from '../../2-fun-and-depth/sortieDecisions.js';
-import { ashAt } from '../../2-fun-and-depth/ashPlumeClock.js';
+import { suggestedChoice } from '../../2-fun-and-depth/5SortieDecisionsWithACost.js';
+import { ashAt } from '../../2-fun-and-depth/ashPlumeClockCloses6Airstrips.js';
 
 const GLIDE_TAN = Math.tan((3.6 * Math.PI) / 180);
 
