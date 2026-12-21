@@ -25,8 +25,16 @@ nodes (no audio files; the context is created on the first real key or pointer p
 merges them with the keys, and `game/screens/padOnScreens.js` lets the pad work the screens. Neither
 changes the simulation: the autopilot's flights are the same with or without them.
 4. `4-look-and-originality/`: `terrainAndSkyInOneStyle`, `aircraftThatLooksBuilt`,
-   `instrumentsFlownNotDrawn`
+   `instrumentsFlownNotDrawn`, `weatherAndDamageYouCanSee` (the rules the three drawing files below follow)
 5. `game/assembleGame.js`, which imports everything else (content, world, HUD panels, screens).
+
+What is drawn over the island only reads as well. `game/world/weatherSky.js` builds the clouds, the rain
+and the blown dust from the `sky` block of the front being flown and drifts them down the front's wind.
+`game/world/sunShadows.js` makes the sortie's sun cast the aircraft's shadow on the ground and on
+itself, in a small shadow box that follows the aircraft along the sun's ray. `game/world/flightEffects.js`
+draws what the flight leaves behind from the run's state and events: smoke from a damaged engine, tyre
+smoke at touchdown, dust on a rough strip, wingtip trails under load, ash streaming past inside the
+plume. None of the three writes to the run.
 
 **Rule for the files in folders 1 to 4:** they import the vendored `../../vendor/three.module.min.js` or
 nothing at all, never another file of ours. Whatever they need (the palette, the ground sampler, the

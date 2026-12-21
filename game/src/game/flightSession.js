@@ -14,13 +14,16 @@ import { createAutopilot, flyByAutopilot } from './flight/autopilot.js';
 import { readPilot, pilotIsFlying } from './flight/pilotInput.js';
 import { fittedRefits } from './progress/saveSlots.js';
 import { orbitCamera } from './stageView.js';
+import { castShadowsFrom } from './world/sunShadows.js';
+import { dressSkyForFront } from './world/weatherSky.js';
+import { createFlightEffects, resetFlightEffects, animateFlightEffects } from './world/flightEffects.js';
 import { playFlightSound, hushFlightSound } from './sound/flightSynth.js';
 
 const HOLD_AFTER_END_SEC = 3.2;
 
 /** A session bound to the game, the world, the stage view and the HUD. */
 export function createFlightSession(game, world, view, hud) {
-  return { game, world, view, hud, run: null, airframe: null, rig: createCameraRig(), pose: undefined, viewId: 'chase', markers: createTargetMarkers(world), autopilot: createAutopilot(), autopilotOn: false, wreck: null, paused: false, endedSec: 0, orbitRad: 0.6 };
+  return { game, world, view, hud, run: null, airframe: null, rig: createCameraRig(), pose: undefined, viewId: 'chase', markers: createTargetMarkers(world), autopilot: createAutopilot(), autopilotOn: false, wreck: null, paused: false, endedSec: 0, orbitRad: 0.6, effects: createFlightEffects(world) };
 }
 
 /** Start (or preview) a sortie: the world is re-dressed, the aircraft is built and placed. */
@@ -35,11 +38,16 @@ export function beginSession(session, sortieId, options = {}) {
   session.run = startSortieRun(content, world, sortie, { ...options, refits });
   // The windsocks follow the front's steady wind (Settled Air: the sortie's own wind, as before).
   if (session.run.weather) world.windDeg = session.run.weather.state.fromDeg;
+  // The sky wears the front that is flown, and the sun's shadows stay around this aircraft.
+  dressSkyForFront(world, session.run.weather ?? null);
+  world.shadowFocus = session.run.flight.pos;
   if (session.wreck) clearWreck(session.wreck);
   session.wreck = null;
   if (session.airframe) world.scene.remove(session.airframe);
   session.airframe = buildAirframe(session.run.aircraft);
   world.scene.add(session.airframe);
+  castShadowsFrom(session.airframe);
+  resetFlightEffects(session.effects, session.run, session.airframe);
   session.autopilot = createAutopilot();
   session.autopilotOn = Boolean(options.autopilot);
   session.paused = false;
@@ -110,6 +118,7 @@ export function drawSession(session, dt, timeSec) {
   animateWorld(world, run.clock, view.camera, timeSec);
   fogForAsh(world, run.ash.density, run.flight.mods.visibility);
   if (session.wreck) animateWreck(session.wreck, timeSec);
+  animateFlightEffects(session.effects, run, session.airframe, session.paused ? 0 : dt, timeSec);
   session.hud.update(run, view.camera, session.viewId, gate, dt, timeSec);
 }
 
@@ -128,5 +137,6 @@ export function showSessionParked(session, dt, timeSec, closeUp) {
   orbitCamera(view.camera, centre, closeUp ? length * 2.3 : length * 2.9, closeUp ? length * 0.5 : length * 0.3, session.orbitRad, length * 0.08);
   const floor = world.groundAt(view.camera.position.x, view.camera.position.z).heightM + 2.5;
   if (view.camera.position.y < floor) view.camera.position.y = floor;
+  animateFlightEffects(session.effects, run, session.airframe, dt, timeSec);
   animateWorld(world, run.clock, view.camera, timeSec);
 }

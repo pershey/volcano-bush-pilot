@@ -12,4 +12,6 @@ export default {
   gustPeriodSec: 7,
   downdraftMs: 3.5,
   payMul: 1.45,
+  // Drawn only: a line of dark towering cells off the lava plain, grey rain hanging under each one.
+  sky: { gather: 'squall-line', clouds: 18, scatter: 0.15, baseM: 1500, widthM: 2300, puff: 0.7, stretch: 1, towers: true, shade: 0.5, driftMs: 6, rain: 1, dust: 0, tint: '#5d646c', tintAmount: 0.38 },
 };

@@ -25,6 +25,8 @@ The one rule: **the ash spreads every minute; fly the sortie and land before you
 - sound made from the flight itself (engine, propeller, wind, stall horn, wheels, touchdown, height
   calls on short final), synthesised in the browser with no audio files
 - keyboard, or a gamepad with analogue sticks and triggers
+- a sky that wears the weather front you fly under (five skies of cloud, rain and blown dust), the sun's
+  shadow under the aircraft, and smoke, tyre smoke, dust and wingtip trails that come from the flight
 
 ## Run it
 
@@ -69,7 +71,7 @@ the d-pad is the arrows, A is Enter and B is Escape. The control strip names whi
     never fights the pilot, landings and crashes read back as what happened, sound that comes from the
     flight, gamepad sticks that fly it smoothly
   - `game/src/4-look-and-originality/`: terrain and sky in one style, an aircraft that looks built,
-    instruments that are flown rather than drawn
+    instruments that are flown rather than drawn, weather and damage you can see
 - `game/src/content/`: one file per sortie, goal kind, decision, aircraft, refit, failure, airstrip,
   place, plume stage, medal and radio line. Every count the game prints is the length of one of these lists.
 - `game/src/game/`: the assembly: world, flight session, autopilot, HUD panels, screens, progress,

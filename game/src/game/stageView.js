@@ -14,6 +14,9 @@ export function createStageView(canvas, stageElement) {
   renderer.setPixelRatio(Math.min(2, globalThis.devicePixelRatio || 1));
   renderer.setSize(STAGE_SIZE.width, STAGE_SIZE.height, false);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
+  // One sun shadow map (see world/sunShadows.js): plain PCF keeps the edge firm but not jagged.
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   const camera = new THREE.PerspectiveCamera(56, STAGE_SIZE.width / STAGE_SIZE.height, 0.6, 70000);
   const view = { renderer, camera, scale: 1, framedFor: null };
 

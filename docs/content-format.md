@@ -121,6 +121,17 @@ air at each gust peak), `payMul` 1..1.5 (applied to the finished sortie's pay, h
 `settled-air` is the default: every number neutral, `payMul` 1, the sortie flown exactly as written. A
 sortie may name a default with `front: id`; the briefing's arrow keys pick another.
 
+`sky` (drawing only; nothing flown reads it) is the front's sky, laid out from a fixed seed: `gather`
+(`scattered` fair cumulus, `onshore` a deck banked over the south coast, `lee-waves` rows of lens clouds
+across the wind behind Mount Varn, `squall-line` a line of cells across the wind off Cinder Flats,
+`streaks` thin clouds drawn out along the wind), `clouds` 0..80 (on a 48 km tile around the camera),
+`scatter` 0..1 (share of them spread evenly instead), `baseM` 1400..4000 (cloud base, above every
+circuit), `widthM` 800..3000, `puff` 0.1..1 (height of a billow to its width), `stretch` 1..4 (long axis),
+`towers` (squall cells heap up into towers with an anvil), `shade` 0.4..1 (1 bright white, lower darker),
+`driftMs` 0..10 (down the front's wind), `rain` 0..1 (streaks under the cells), `dust` 0..1 (a low band of
+blown sand off the upwind coast), `tint` (`#rrggbb`) and `tintAmount` 0..0.4 (how far the dome and the
+clouds lean toward it). The title, hangar and briefing show `settled-air`'s sky.
+
 ## Medals (`content/medals/id.js`) - sample: `feather-touch.js`
 
 `tier`: `bronze`, `silver`, `gold`. `test: { all: [...] }` with entries `{ stat, min }`, `{ stat, max }`

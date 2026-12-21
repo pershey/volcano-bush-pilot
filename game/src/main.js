@@ -24,6 +24,7 @@ import { readGamepad } from './3-feel-and-polish/gamepadSticksFlyItSmoothly.js';
 import { styleForSortie } from './4-look-and-originality/terrainAndSkyInOneStyle.js';
 import { buildAirframe } from './4-look-and-originality/aircraftThatLooksBuilt.js';
 import { flyInstruments } from './4-look-and-originality/instrumentsFlownNotDrawn.js';
+import { skyForFront, smokeForDamage, sunShadowReachM } from './4-look-and-originality/weatherAndDamageYouCanSee.js';
 import { stepFlight } from './3-feel-and-polish/flightModel.js';
 import { assembleGame } from './game/assembleGame.js';
 import { runShotScene } from './game/shots/shotScenes.js';
@@ -33,7 +34,7 @@ const PILLARS = {
   'a complete flight game': { viewPose, buildTerrainMesh, drawLitInstrumentPanel, buildRunway, buildTargetRing, glidePathReading, buildAltitudeSpeedHeadingHud, touchdownPrediction },
   'fun and depth': { judgeThrottleDiscipline, judgeTurnDiscipline, startMissionWithDifferentGoals, planFuel, watchDamageThatChangesHandling, openSortieDecisions, startAshPlumeClock, startWeatherFront },
   'feel and polish': { answerControls, followWithoutFighting, readLanding, readCrash, soundFromFlight, readGamepad, stepFlight },
-  'look and originality': { styleForSortie, buildAirframe, flyInstruments },
+  'look and originality': { styleForSortie, buildAirframe, flyInstruments, skyForFront, smokeForDamage, sunShadowReachM },
 };
 
 function start() {

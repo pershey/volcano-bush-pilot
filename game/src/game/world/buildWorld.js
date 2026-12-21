@@ -8,6 +8,8 @@ import { buildRunway, runwayRelative, lightApproachSlope } from '../../1-complet
 import { glidePathDegFor } from './targetMarkers.js';
 import { KALDERRA_PALETTE, styleForSortie, buildSkyDome, lightSceneInStyle, buildAshPlume, shapeAshPlume } from '../../4-look-and-originality/terrainAndSkyInOneStyle.js';
 import { buildScenery, animateScenery } from './buildScenery.js';
+import { prepareSunShadows, aimSunShadows, followSunShadows } from './sunShadows.js';
+import { dressSkyForFront, animateWeatherSky } from './weatherSky.js';
 
 const STRIP_LIFT_M = 0.35;
 
@@ -50,6 +52,7 @@ export function buildWorld(content) {
   });
   world.scenery = buildScenery(content.PLACES, world);
   scene.add(world.scenery);
+  prepareSunShadows(world);
   return world;
 }
 
@@ -67,6 +70,8 @@ export function styleWorldForSortie(world, timeOfDay, plumeStage) {
   const plume = buildAshPlume(world.crater, style);
   scene.add(sky, plume);
   world.styled = { style, sky, sun, fill, plume };
+  aimSunShadows(world);
+  dressSkyForFront(world, null);
   return style;
 }
 
@@ -77,6 +82,8 @@ export function animateWorld(world, clock, camera, timeSec) {
     world.styled.sky.position.set(camera.position.x, 0, camera.position.z);
   }
   animateScenery(world.scenery, timeSec);
+  animateWeatherSky(world, camera, timeSec);
+  followSunShadows(world, camera);
   for (let i = 0; i < world.runways.length; i++) {
     const sock = world.runways[i].userData.windSock;
     if (sock && world.windDeg !== undefined) sock.rotation.y = ((world.fields[i].headingDeg - world.windDeg + 180) * Math.PI) / 180;

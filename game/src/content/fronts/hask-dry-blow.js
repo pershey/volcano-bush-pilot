@@ -13,4 +13,6 @@ export default {
   gustPeriodSec: 18,
   downdraftMs: 0,
   payMul: 1.25,
+  // Drawn only: a dry sky of thin high streaks drawn out along the wind, and a low band of blown sand.
+  sky: { gather: 'streaks', clouds: 30, scatter: 1, baseM: 3600, widthM: 1600, puff: 0.12, stretch: 4, towers: false, shade: 1, driftMs: 9, rain: 0, dust: 1, tint: '#d2ad72', tintAmount: 0.3 },
 };

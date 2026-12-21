@@ -12,4 +12,6 @@ export default {
   gustPeriodSec: 0,
   downdraftMs: 0,
   payMul: 1,
+  // Drawn only: a fair-weather sky of small, bright, flat-based cumulus, high above every circuit.
+  sky: { gather: 'scattered', clouds: 60, scatter: 1, baseM: 2100, widthM: 1300, puff: 0.7, stretch: 1, towers: false, shade: 1, driftMs: 2.5, rain: 0, dust: 0, tint: '#ffffff', tintAmount: 0 },
 };

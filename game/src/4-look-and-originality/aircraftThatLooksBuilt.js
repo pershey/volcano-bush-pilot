@@ -169,7 +169,9 @@ export function animateAirframe(group, flight, stick, timeSec, fromCockpit = fal
   const rpm = flight.rpm ?? 0;
   for (const engine of parts.props) {
     engine.hub.rotation.z = timeSec * (rpm / 60) * Math.PI * 2 * 0.07;
-    engine.disc.material.opacity = Math.min(0.34, rpm / 5200);
+    // A faint disc with a brighter rim where the tips run; from the seat only a shimmer is left.
+    engine.disc.material.opacity = Math.min(0.16, rpm / 9000) * (fromCockpit ? 0.35 : 1);
+    engine.rim.material.opacity = fromCockpit ? 0 : Math.min(0.5, rpm / 3000);
     // From the pilot's seat a turning propeller is only a shimmer; from outside the blades strobe.
     engine.blades.visible = fromCockpit ? rpm < 250 : rpm < 1500 || Math.floor(timeSec * 30) % 2 === 0;
     // The pilot's eye sits just behind a nose engine, inside the camera's near distance of its cowl:
@@ -206,9 +208,10 @@ function buildEngine(length, width, bladeCount, paint) {
     blades.add(arm);
   }
   const disc = new THREE.Mesh(new THREE.CircleGeometry(bladeLength, 24), new THREE.MeshBasicMaterial({ color: '#d8d2c2', transparent: true, opacity: 0.2, side: THREE.DoubleSide, depthWrite: false }));
-  hub.add(blades, disc);
+  const rim = new THREE.Mesh(new THREE.RingGeometry(bladeLength * 0.9, bladeLength, 32), new THREE.MeshBasicMaterial({ color: '#f3ecd8', transparent: true, opacity: 0.4, side: THREE.DoubleSide, depthWrite: false }));
+  hub.add(blades, disc, rim);
   group.add(cowl, spinner, hub);
-  return { group, hub, blades, disc, spinner };
+  return { group, hub, blades, disc, rim, spinner };
 }
 
 function box(x, y, z, material) {
